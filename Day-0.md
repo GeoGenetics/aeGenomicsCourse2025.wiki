@@ -1,6 +1,7 @@
 # Introduction to Running Jobs on Mjolnir (Slurm)
 
 **What is Mjølnir?**
+
 Mjølnir is a computing cluster funded by a consortium of principal investigators affiliated with the Globe Institute at the University of Copenhagen. Access to Mjolnir is restricted to employees or collaborators associated with these PIs.
 
 Mjölnir (or Mjolnir for non-Danish keyboards) derives its name from the legendary hammer wielded by the Norse god Thor in Norse mythology. It serves not only as a formidable weapon but also as a divine tool for bestowing blessings.
