@@ -21,9 +21,9 @@ Basic help/info about Mjonir https://mjolnirucph-help.freshdesk.com/support/home
 ## Connecting to Mjolnir
 To connect to Mjolnir, a connection to the KU-IT VPN is required using Cisco AnyConnect.
 
-There is no exception to this.
+There is no exception to this. 
 
-Due to special customization of the software, you can only use Cisco AnyConnect which has to be downloaded from https://vpn.ku.dk. Versions downloaded from other websites or used previously at other institutions will not work.
+Due to special customization of the software, you can only use Cisco AnyConnect which has to be downloaded from https://vpn.ku.dk. Versions downloaded from other websites or used previously at other institutions will not work. Here you find a link to installation of the VPN https://kunet.ku.dk/employee-guide/ITvejl/VPN%20-%20installation%20.pdf (please note you need a valid KU-ID and password).
 
 Your username is you KU-ID and the associated password.
 
