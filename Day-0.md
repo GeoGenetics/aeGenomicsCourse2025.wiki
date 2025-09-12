@@ -138,7 +138,7 @@ Here is a typical workflow for a job submission
 
 ---
 
-✅ With these commands, you can run your first jobs on **Mjolnir**!
+✅ With these commands completed you are setup for the exercises and can now run jobs on **Mjolnir**!
 
 
 
