@@ -31,7 +31,7 @@ Unfortunately, we can't help you with problems related to VPN.
 
 Login is only possible when connected to the KU-VPN using Cisco AnyConnect. After you have successfully connected to the VPN, launch your favorite terminal application and type:
 ```
-ssh <KU-ID>@mjolnirgate.unicph.domain # example: npl207@mjolnirgate.unicph.domain 
+ssh <KU-ID>@mjolnirgate.unicph.domain # example: ssh npl207@mjolnirgate.unicph.domain 
 ```
 The password here is the one associated with your KU-ID. 
 OBS remember to replace <KU-ID> with your own KU user ID. Your password is the same password you have associated with your KU-ID.
