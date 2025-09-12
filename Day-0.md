@@ -25,23 +25,25 @@ There is no exception to this.
 
 Due to special customization of the software, you can only use Cisco AnyConnect which has to be downloaded from https://vpn.ku.dk. Versions downloaded from other websites or used previously at other institutions will not work.
 
-Your username is you kuid and the associated password.
+Your username is you KU-ID and the associated password.
 
 Unfortunately, we can't help you with problems related to VPN.
 
 Login is only possible when connected to the KU-VPN using Cisco AnyConnect. After you have successfully connected to the VPN, launch your favorite terminal application and type:
 ```
-ssh <KU-ID>@mjolnirgate.unicph.domain
+ssh <KU-ID>@mjolnirgate.unicph.domain # example: npl207@mjolnirgate.unicph.domain 
 ```
+The password here is the one associated with your KU-ID. 
 OBS remember to replace <KU-ID> with your own KU user ID. Your password is the same password you have associated with your KU-ID.
 
-We have one entrance to Mjolnir called mjolnirgate. This is a DNS pointing to a physical server (mjolnirgate01fl) and several virtual servers serving as backup. **No heavy computation is allowed** at the resulting login node, neither physical nor virtual server. All computation has to be submitted to the SLURM queue. Only rsync, sftp, editing data, moving data, or similar, is allowed.
-
+Once successful, you enter the one entrance to Mjolnir called **mjolnirgate**. This is a DNS pointing to a physical server (mjolnirgate01fl) and several virtual servers serving as backup. **No heavy computation is allowed** at the resulting login node, neither physical nor virtual server. All computation has to be submitted to the SLURM queue. Only rsync, sftp, editing data, moving data, or similar, is allowed.
 
 For any problems with KU VPN, please go to https://kunet.ku.dk/employee-guide/Pages/IT/Remote-access.aspx or contact KU-IT.  KU-IT contact information can be located here: https://about.ku.dk/organisation/administration/it/
 ---
 
-## Submitting Jobs
+## Submitting Jobs Example
+
+Now lets try and submit a simple job following the steps below:
 
 ### `srun`
 `srun` is used to run a command directly on the compute nodes. This is useful for interactive or quick jobs.
