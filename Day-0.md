@@ -25,6 +25,8 @@ There is no exception to this.
 
 Due to special customization of the software, you can only use Cisco AnyConnect which has to be downloaded from https://vpn.ku.dk. Versions downloaded from other websites or used previously at other institutions will not work.
 
+Your username is you kuid and the associated password.
+
 Unfortunately, we can't help you with problems related to VPN.
 
 Login is only possible when connected to the KU-VPN using Cisco AnyConnect. After you have successfully connected to the VPN, launch your favorite terminal application and type:
