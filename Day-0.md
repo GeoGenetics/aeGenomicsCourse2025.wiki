@@ -39,6 +39,7 @@ OBS remember to replace <KU-ID> with your own KU user ID. Your password is the s
 Once successful, you enter the one entrance to Mjolnir called **mjolnirgate**. This is a DNS pointing to a physical server (mjolnirgate01fl) and several virtual servers serving as backup. **No heavy computation is allowed** at the resulting login node, neither physical nor virtual server. All computation has to be submitted to the SLURM queue. Only rsync, sftp, editing data, moving data, or similar, is allowed.
 
 For any problems with KU VPN, please go to https://kunet.ku.dk/employee-guide/Pages/IT/Remote-access.aspx or contact KU-IT.  KU-IT contact information can be located here: https://about.ku.dk/organisation/administration/it/
+
 ---
 
 ## Submitting Jobs Example
