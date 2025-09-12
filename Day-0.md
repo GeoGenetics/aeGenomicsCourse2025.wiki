@@ -82,9 +82,9 @@ sbatch job.sh
 ### `squeue` (or `sjob` if available on Mjolnir)
 Shows the jobs in the queue.
 ```bash
-squeue -u $USER
+squeue -u <KU-ID>
 ```
-- `-u $USER`: only show your jobs
+- `-u <KU-ID>`: only show your jobs
 
 ### `scontrol`
 Gives detailed info about jobs.
@@ -95,11 +95,11 @@ scontrol show job <jobid>
 ```
 
 ### `sacct`
-Shows accounting information (what ran, how long, how many resources used).
+Shows accounting information (what ran, how long, how many resources used etc).
 
 **Example:**
 ```bash
-sacct -j <jobid>
+sacct -j <jobid> --format=JobID,JobName,Partition,AllocCPUs,State,ExitCode,Elapsed
 ```
 
 ### `scancel`
@@ -113,10 +113,11 @@ scancel <jobid>
 ---
 
 ## Typical Workflow
+Here is a typical workflow for a job submission
 
 1. Write a job script (`job.sh`)  
 2. Submit it with `sbatch job.sh`  
-3. Check status with `squeue -u $USER`  
+3. Check status with `squeue -u <KU-ID>`  
 4. If needed, get details with `scontrol show job <jobid>`  
 5. After completion, check results with `sacct -j <jobid>`  
 6. Cancel jobs (if necessary) with `scancel <jobid>`
@@ -139,12 +140,13 @@ scancel <jobid>
 ✅ With these commands, you can run your first jobs on **Mjolnir**!
 
 
+
 ### Course directory structure
 
 During the course we will use two main folders:
 
-- **~/course/data**: This folder is read-only and contains all the necessary data for the course, including the reference genomes, fastq data, and other files.
-- **~/course/wdir**: This folder is writable and would be the directory that you should use during the course as the contents are permanent across sessions.
+- **~/projects/course_3/data**: This folder is read-only and contains all the necessary data for the course, including the reference genomes, fastq data, and other files.
+- **~/projects/course_3/people/<KU-ID>**: This folder is writable and would be the directory that you should use during the course as the contents are permanent across sessions.
 
 ### Conda environments
 
