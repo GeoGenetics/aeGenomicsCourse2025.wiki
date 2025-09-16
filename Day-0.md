@@ -66,6 +66,8 @@ srun --time=00:10:00 --ntasks=1 hostname
 #SBATCH --job-name=testjob
 #SBATCH --time=00:10:00
 #SBATCH --ntasks=1
+#SBATCH --mem=50G  
+#SBATCH --cpus-per-task=5
 #SBATCH --output=output_hello_log.txt
 
 echo "Hello from Mjolnir!"
@@ -73,7 +75,7 @@ echo "Hello from Mjolnir!"
 
 Submit it with:
 ```bash
-sbatch job.sh
+sbatch --time=00:05:00 --cpus-per-task=1 --ntasks=1 --mem=1G job.sh
 ```
 
 ---
