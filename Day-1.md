@@ -252,6 +252,21 @@ zcat PRI-TJPGK-CATN-26-28.vs.fq.gz | awk '{if(NR%4==2) print length($1)}' | sort
 ```
 Now view this file in the terminal using more or cat or a text editor.
 
+You can also use the command below to view the distribution more graphically by copy and pasting the following command.
+
+```
+awk '
+{ c[$2]=$1; if ($1>max) max=$1 }                 # c[length]=count
+END {
+  for (l=30; l<=151; l++) if (l in c) {
+    n = int((c[l]/max)*60)                        # scale to 60 chars wide
+    printf "%4d | ", l
+    for (i=0;i<n;i++) printf "#"
+    printf " %d\n", c[l]
+  }
+}' PRI-TJPGK-CATN-26-28.vs.fq.gz.read_length.txt
+```
+
 ## Mapping of reads to a custom database
 
 Align your quality-checked reads (refer to this repository for suggested quality controls before alignment) against the database, an example:
