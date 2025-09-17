@@ -131,6 +131,7 @@ Here is a typical workflow for a job submission
 
 | Command        | Purpose                                |
 |----------------|----------------------------------------|
+| `sinfo`        | Shows the general state of partitions+ |
 | `srun`         | Run interactively / test commands      |
 | `sbatch`       | Submit a job script                    |
 | `squeue`/`sjob`| List running and pending jobs          |
