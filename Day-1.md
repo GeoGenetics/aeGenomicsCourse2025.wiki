@@ -184,23 +184,8 @@ samtools view file.trimmed.bam | head
 
 3. Look at the plots 
 
-## Exercise 8 
-
-## Start by activating your conda environment
-
-```
-conda activate env2
-```
-Let's check what tools are installed in this environment
-```
-conda list
-```
-Do you have the tools you need for the next step? e.g. vsearch? if not then you checkout which other environments exists.
-```
-conda env list
-```
-
-Once you have the correct environment, go to your working directory (wdir) and make a new folder called mapping
+## Competitive mapping, quality controlled reads. (The Holi pipeline setp-by-step) 
+Go to your working directory (wdir) and make a new folder called mapping
 
 ```
 cd ~/course/wdir/
