@@ -6,12 +6,6 @@ The main conclusion from day one exercise is the large group exercise at the bot
 Solution or example commands can be found here:
 https://docs.google.com/document/d/1OcXQVS-ZC_86BIoVgEWlEC0Tgnwu1gW7kKrADj7Y2Mo/edit?usp=sharing
 
-## If you are using the course virtual webserver
-```
-conda activate env1
-```
-
-
 The sequencing files you will need to map are single-end NGS data two different pathogens.
 
 In this part you are given two compressed FASTQ files in the directory course/data/day1
