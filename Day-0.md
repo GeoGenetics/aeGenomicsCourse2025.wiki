@@ -119,6 +119,7 @@ scancel <jobid>
 Here is a typical workflow for a job submission
 
 1. Write a job script (`job.sh`)  
+2. Check available ressources on the cluser `sinfo`
 2. Submit it with `sbatch job.sh`  
 3. Check status with `squeue -u <KU-ID>`  
 4. If needed, get details with `scontrol show job <jobid>`  
