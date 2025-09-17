@@ -129,15 +129,15 @@ Here is a typical workflow for a job submission
 
 ## Quick Reference
 
-| Command        | Purpose                                |
-|----------------|----------------------------------------|
-| `sinfo`        | Shows the general state of partitions+ |
-| `srun`         | Run interactively / test commands      |
-| `sbatch`       | Submit a job script                    |
-| `squeue`/`sjob`| List running and pending jobs          |
-| `scontrol`     | Show detailed job information          |
-| `sacct`        | Show accounting info (history, usage)  |
-| `scancel`      | Cancel a job                           |
+| Command        | Purpose                                                  |
+|----------------|----------------------------------------------------------|
+| `sinfo`        | Shows the general state of partitions (queues) and nodes |
+| `srun`         | Run interactively / test commands                        |
+| `sbatch`       | Submit a job script                                      |
+| `squeue`/`sjob`| List running and pending jobs                            |
+| `scontrol`     | Show detailed job information                            |
+| `sacct`        | Show accounting info (history, usage)                    |
+| `scancel`      | Cancel a job                                             |
 
 ---
 
