@@ -63,11 +63,12 @@ srun --time=00:10:00 --ntasks=1 hostname
 **Example job script (`job.sh`):**
 ```bash
 #!/bin/bash
-#SBATCH --job-name=testjob
-#SBATCH --time=00:10:00
-#SBATCH --ntasks=1
-#SBATCH --mem=50G  
-#SBATCH --cpus-per-task=5
+#SBATCH -A teaching
+#SBATCH --reservation=aeGenomics2025
+#SBATCH --cpus-per-task=1
+#SBATCH --mem=10G
+#SBATCH --time=00:01:00
+#SBATCH --job-name=my_job
 #SBATCH --output=output_hello_log.txt
 
 echo "Hello from Mjolnir!"
