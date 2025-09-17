@@ -184,7 +184,7 @@ samtools view file.trimmed.bam | head
 
 3. Look at the plots 
 
-## Competitive mapping, quality controlled reads. (The Holi pipeline setp-by-step) 
+# Competitive mapping, quality controlled reads. (The Holi pipeline setp-by-step) 
 Go to your working directory (wdir) and make a new folder called mapping
 
 ```
