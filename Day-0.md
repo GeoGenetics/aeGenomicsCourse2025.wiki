@@ -237,26 +237,3 @@ Here is a typical workflow for a job submission
 ---
 
 ✅ With these commands completed you are setup for the exercises and can now run jobs on **Mjolnir**!
-
-
-
-### Course directory structure
-
-During the course we will use two main folders:
-
-- **~/projects/course_3/data**: This folder is read-only and contains all the necessary data for the course, including the reference genomes, fastq data, and other files.
-- **~/projects/course_3/people/<KU-ID>**: This folder is writable and would be the directory that you should use during the course as the contents are permanent across sessions.
-
-### Conda environments
-
-All the programs and packages that we will use during the course are installed in conda environments. You can activate the environments by running the following command in the terminal:
-
-```bash
-conda activate day1
-```
-
-To deactivate the environment, run:
-
-```bash
-conda deactivate
-```
