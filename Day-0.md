@@ -121,7 +121,7 @@ srun -A teaching --reservation=aeGenomics2025 --cpus-per-task=2 --mem=5G --time=
 --reservation=aeGenomics2025 : ensures the job runs inside the reserved resources for the course.
 --pty bash : start an interactive bash shell on a compute node
 
-`Press Ctrl+D to exit`
+`Press Ctrl+D to end the interactivate bash shell`
 
 Useful when you want to test commands before putting them into a job script
 ### `sbatch`
