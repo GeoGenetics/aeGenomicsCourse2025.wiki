@@ -44,7 +44,7 @@ Reflect on what are you observing in the different plots, are there taxa that ma
 
 Collect plots, reflect on what you are observing. Start thinking of how you can present your groups results, thoughts etc on friday afternoon.  
 
-##euka - a tetrapodic and arthropodic taxa detection from modern and ancient environmental DNA using pangenomic reference graphs
+## euka - a tetrapodic and arthropodic taxa detection from modern and ancient environmental DNA using pangenomic reference graphs
 To run euka, we first need to check on the graph database. Everything you need should be in ``` ls /projects/course_3/data/euka_dir ```. Have a look! 
 euka is preinstalled on Mjolnir. We can load it with: 
 ``` module load vgan/3.1.0```
@@ -73,7 +73,7 @@ euka outputs a few different files. The first look should be in the [output pref
 [output prefix]_coverage.tsv file shows the number of reads mapped to every bin of a detected taxon
 [output prefix]_inSize.tsv file shows the fragment length of each read assigned to a detected taxa
 [output prefix]_FragNames.tsv file shows the read names of each read assigned to a detected taxa
-## Plotting 
+### Plotting 
 To plot euka’s results, we will switch to RStudio on your own computer. You can download the plotting script here: 
 ```
 rsync -avz ‘<your-ku-id>@mjolnirgate.unicph.domain:/projects/course_3/data/euka_dir/plotting_script.R' your/output/path/here
