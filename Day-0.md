@@ -42,6 +42,44 @@ For any problems with KU VPN, please go to https://kunet.ku.dk/employee-guide/Pa
 
 ---
 
+## Course folders and data 
+
+This guide explains how to navigate the filesystem, create job scripts, and submit them on the cluster.
+
+
+### Navigating the Filesystem
+
+
+Before running or creating jobs, it’s important to work in the correct folder.
+
+Go to the working folder (scratch space):
+
+```
+  cd /projects/course_3/scratch/
+```  
+
+This is where you should always do your work. It is your “scratch” directory where you can create and run files.
+
+  All the course material is stored here:
+```
+  /projects/course_3/data/
+```  
+You should not and cannot modify files in data/, but you can copy them to your scratch directory if needed.
+
+| Command      |  Action                                          |
+|---------------------------------|-------------------------------|
+| pwd          |  shows your current directory (folder path)      |
+| ls           |  lists files and folders in the current directory|
+| cd folder/   |  change into a folder                            |
+| cd ..        |  go one level up                                 |
+| tree         |  go one level up                                 |
+
+Visual overview with tree:
+```
+    tree /projects/course_3/data/
+```
+  This gives a tree-like overview of files and folders.
+
 ## Submitting Jobs Example
 
 Now lets try and submit a simple job following the steps below:
@@ -59,6 +97,13 @@ srun --time=00:10:00 --ntasks=1 hostname
 
 ### `sbatch`
 `sbatch` is used to submit jobs via a script. This is the most common way to run longer or more complex jobs.
+
+### Let's create a job script (job.sh)
+
+For longer or more complex jobs, you’ll use sbatch. First, create the script file.
+We’ll use **nano**, which is one of the simplest command-line text editors in Linux. When you open it, the screen becomes an editor where you can type or paste text. At the bottom of the screen, nano shows shortcuts like ^X (exit), ^O (save). Here, ^ means the Ctrl key.
+
+Open a new file with nano:
 
 **Example job script (`job.sh`):**
 ```bash
