@@ -85,83 +85,65 @@ rsync -avz ‘<your-ku-id>@mjolnirgate.unicph.domain:/projects/course_3/path/to/
 Once you have everything downloaded, you can run the script. There are additional notes on what is happening and what individual commands do in the R script. Ask away if you have any questions!
 
 
-
-## soibean - Species specific taxonomic classification and abundance estimation
-soibean takes a fastq as input that is filtered to only contain reads that belong to one taxon. After detecting taxa with euka you can extract all reads from one detected taxon.
-For this we need the tool ```seqtk``` - it should be available in provided conda env2 or mapping. Otherwise, it would need to be installed using conda.
-```
+soibean – Species-specific taxonomic classification and abundance estimation
+soibean takes a fastq as input that is filtered to only contain reads that belong to one taxon. After detecting taxa with euka, you can extract all reads from one detected taxon. For this, we need the tool seqtk, which we can load the module for. Let’ put this in a slurm script:
+``` 
+#!/bin/bash
+#SBATCH -A teaching
+#SBATCH --reservation=aeGenomics2025
+#SBATCH --qos=teaching
+#SBATCH --cpus-per-task=5
+#SBATCH --mem=5G
+#SBATCH --time=00:10:00
+#SBATCH --job-name=extract_reads
+module load seqtk/1.4
 less -S [output prefix]_FragNames.tsv | sed '[row number]!d' | sed 's/\t/\n/g' | seqtk subseq [path/to/your/input/fastq] - | gzip > [output].fq.gz
 ```
-The extracted fastq can be used to identify the contributing species with soibean. Again we first need to download the database:
-```
-cd ~/course/wdir/day3/
-mkdir soibean_dir
-cd soibean_dir
-wget https://raw.githubusercontent.com/grenaud/vgan/refs/heads/main/share/vgan/plottingScripts/soibeanPlots.R
-wget https://raw.githubusercontent.com/grenaud/vgan/refs/heads/main/share/vgan/plottingScripts/soibean.yml
-wget -nc --no-parent -P . ftp://ftp.healthtech.dtu.dk:/public/soibean_files/*
-cp -r ~/course/data/vgan/share/vgan/soibean_dir/tree_dir/ tree_dir
-```
-
-Delete your old conda environment (in case you have one) and reinstall using the new yml file:
-```
-conda env remove --name soibean
-conda env create -f soibean.yml
-conda activate soibean
-```
-
-soibean does not work on the entire soibean_db.og graph, but only on a user chosen subgraph. We need to extract a subgraph for a detected taxon. For a list of detected taxa and the correct name to use, have a look in the [output prefix]_detected.tsv file from euka. 
-To extract a subgraph we need to go through the following steps:
-
-```
-cd ~/course/wdir/day3/soibean_dir/
-wget -O make_graph_files.sh https://raw.githubusercontent.com/grenaud/vgan/refs/heads/main/share/vgan/soibean_dir/make_graph_files.sh
-chmod u+x make_graph_files.sh
-./make_graph_files.sh [taxon name]
-```
-Once the script has run you can check your directory with ```ls``` and you should see multiple graph files that start with your taxon name. Now, we can run soibean.
-Again the ```--soibean_dir``` option defines the path to our graph file, or more specifically the path to your newly created subgraph files for your choice of taxon. 
-```--tree_dir``` specifies the directory where all the phylogenetic guide trees for each taxon are.
-``` --dbprefix``` helps soibean identify the subgraph and all additional files for your chosen taxon.
-You can always check out all available command options for soibean with the following command:
-```
-~/course/data/vgan/bin/vgan soibean
+The extracted fastq can be used to identify the contributing species with soibean. For that, we need a specified pangenome graph. soibean does not work on the entire soibean_db.og graph, but only on a user-chosen subgraph. We need to extract a subgraph for a detected taxon. For a list of detected taxa and the correct name to use, have a look at the [output prefix]_detected.tsv file from euka. 
+Have a look at ```ls /projects/course_3/data/soibean_dir``` if your taxon’s subgraph already exists. If not, let me know! (It should ;))
+Now, we can run soibean. Again, the --soibean_dir option defines the path to our graph file, or more specifically, the path to your newly created subgraph files for your choice of taxon. ``` /projects/course_3/data/soibean_dir```.
+--tree_dir specifies the directory where all the phylogenetic guide trees for each taxon are (here: ``` /projects/course_3/data/soibean_dir/tree_dir```).  --dbprefix helps soibean identify the subgraph and all additional files for your chosen taxon. You can always check out all available command options for soibean with the following command:
+```vgan soibean```
+Let’s write a slurm script to run soibean:
 ``` 
-To run soibean we use the following command: 
-```
-cd ~/course/wdir/day3/
-~/course/data/vgan/bin/vgan soibean -fq1 path/to/your/taxon/input/fastq --soibean_dir ~/course/wdir/day3/soibean_dir/ --tree_dir ~/course/wdir/day3/soibean_dir/tree_dir/ --dbprefix [taxon name] -o [output prefix] -t 10
-```
-Please know the MCMC used in soibean does a lot of calculations and is therefore quite slow especially with larger input fastqs. 
-To save some time you can limit the number of iterations the MCMC runs, but that will cause high higher level of uncertainty in the prediction and likely cause the MCMC statistics to less optimal.
-```
-~/course/data/vgan/bin/vgan soibean -fq1 path/to/your/taxon/input/fastq --soibean_dir ~/course/wdir/day3/soibean_dir/ --tree_dir ~/course/wdir/day3/soibean_dir/tree_dir/ --dbprefix [taxon name] -o [output prefix] -t 10 --iter 110 --burnin 10 --chain 1 -k 2
-```
-soibean outputs a seperate file per chain per k (estimated number of source) the endings of each file are a combination of k and the chain number. For example the beanOut_Results13.mcmc file is for one source (k = 1) and chain number 3 (c = 3). 
-- [output prefix]Resultskc.mcmc contains all accepted moves of the MCMC
-- [output prefix]Tracekc.detail.mcmc contains all accepted and rejected moves of the MCMC
-- [output prefix]Diagnosticsk0.txt contains MCMC diagnostics about the convergence
-- [output prefix]ProportionEstimatek.txt contains diagnostics about the convergence of the proportion parameter
-- [output prefix]BranchEstimatek.txt contains diagnostics about the convergence of the branch position parameter
+#!/bin/bash
+#SBATCH -A teaching
+#SBATCH --reservation=aeGenomics2025
+#SBATCH --qos=teaching
+#SBATCH --cpus-per-task=30
+#SBATCH --mem=5G
+#SBATCH --time=10:00:00
+#SBATCH --job-name=run_soibean
+module load vgan/3.1.0
+vgan soibean -fq1 path/to/your/taxon/input/fastq --soibean_dir /projects/course_3/data/soibean_dir --tree_dir /projects/course_3/data/soibean_dir/tree_dir --dbprefix [taxon name] -o [output prefix] -t 30 --iter 100--burnin 20 -k 2 --chains 1
+Please know the MCMC used in soibean does a lot of calculations and is therefore quite slow, especially with larger input fastqs. To save some time, we will limit the number of iterations the MCMC runs, but that will cause a higher level of uncertainty in the prediction and likely cause the MCMC statistics to be less optimal. It will still have to run overnight. 
+soibean outputs a separate file per chain per k (estimated number of sources). The endings of each file are a combination of k and the chain number. For example, the beanOut_Results13.mcmc file is for one source (k = 1) and chain number 3 (c = 3).
 
-At the end of the day you can set soibean to run with increased iterations and burnin, try --iter 10000 --burnin 1500. But note the more iterations and burnin cycles you add the longer the processing and computational load.
+[output prefix]Resultskc.mcmc contains all accepted moves of the MCMC
+[output prefix]Tracekc.detail.mcmc contains all accepted and rejected moves of the MCMC
+[output prefix]Diagnosticsk0.txt contains MCMC diagnostics about the convergence
+[output prefix]ProportionEstimatek.txt contains diagnostics about the convergence of the proportion parameter
+[output prefix]BranchEstimatek.txt contains diagnostics about the convergence of the branch position parameter
+At the end of the day, you can set soibean to run with increased iterations and burnin, try ```--iter 10000 --burnin 1500```. But note that the more iterations and burn-in cycles you add, the longer the processing and computational load.
+You can plot the soibeans results with two different scripts. We will go back to RStudio on our local machine again but first download the necessary scripts and data like this: 
+```
+rsync -avz ‘<your-ku-id>@mjolnirgate.unicph.domain:/projects/course_3/path/to/your/soibean/output/files/*’ your/output/path/here
+rsync -avz ‘<your-ku-id>@mjolnirgate.unicph.domain:/projects/course_3/data/soibean_dir/soibeanPlots.R’ your/output/path/here
+```
+The scripts have a lot of R packages that are required. Have a look at which ones you have to install. Then you have to read in three different functions before we adjust our script to plot our taxon of interest. First, we need the tree file – I will use the example of Ursidae (bears again). 
+```
+rsync -avz ‘<your-ku-id>@mjolnirgate.unicph.domain:/projects/course_3/data/soibean_dir/tree_dir/Ursidae.new.dnd’  your/output/path/here
+```
+Change the file names of to the files you want to plot at the bottom and run the script. The plots will be saved inside the directory you are working in. 
+There is a second plotting script to decide if you are more likely to have one or two sources present in your data.  However, with the iterations and number of sources in the first run will not provide any results that make sense. You can try this script on the run, that is, overnight. 
+The script can be downloaded from here, you need to change the input file name again.
+```
+rsync -avz ‘<your-ku-id>@mjolnirgate.unicph.domain:/projects/course_3/data/soibean_dir/soibeanPlotk.R’ your/output/path/here
+```
+For now, I will show you some of the results!
 
-You can plot soibeans results with two different scripts. Again please create and activate the conda environment first:
-```
-conda config --set channel_priority flexible
-conda env create -f ~/course/data/vgan/bin/soibean.yml
-conda activate soibean
-```
+## keelime 
 
-You can now plot with the updated plotting script:
-
-```
-Rscript soibeanPlotk.R [output prefix]
-Rscript soibeanPlots.R ~/course/wdir/day3/soibean_dir/tree_dir/[chosen taxon].new.dnd [output prefix]Result10.mcmc
-```
-For more details and command options please find a complete [README.md](http://README.md) for both euka and soibean here: 
-https://github.com/grenaud/vgan
-...
 
 # quicksand and kallisto analysis
 
