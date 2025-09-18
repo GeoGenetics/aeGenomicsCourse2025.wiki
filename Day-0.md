@@ -237,3 +237,47 @@ Here is a typical workflow for a job submission
 ---
 
 ✅ With these commands completed you are setup for the exercises and can now run jobs on **Mjolnir**!
+
+
+Don’t compute on login nodes. Use salloc/srun --pty bash for interactive work and sbatch for everything else. Log out when you’re done.
+
+Request only what you need. Right-size --time, --mem (or --mem-per-cpu), --cpus-per-task, and GPUs. Over-requesting slows everyone down and can reduce your priority.
+
+Set clear job names & logs. --job-name=align and -o slurm-%x-%j.out -e slurm-%x-%j.err make your jobs traceable.
+
+Cancel promptly. Kill stuck or unneeded jobs: scancel <jobid>. If you started an interactive allocation you no longer need, exit or scancel $SLURM_JOB_ID.
+
+Use job arrays for many similar tasks. --array=0-999%50 batches work and limits burst concurrency (%50 = max 50 running at once).
+
+Prefer scratch for heavy I/O. Read/write to node-local or designated /scratch and only copy results back. Avoid creating millions of tiny files; bundle (tar, zip) when practical.
+
+Record your environment. Load modules in your script, or activate a Conda env, so jobs are reproducible (don’t rely on your interactive shell state).
+
+Be checkpoint & preemption aware. Save progress periodically; handle SIGTERM gracefully so preemptible/backfill jobs can exit cleanly.
+
+Monitor, don’t spam. Use squeue -u $USER, sacct -j <jobid>, sstat -j <stepid> to check status. Don’t hammer the scheduler with rapid-fire submissions.
+
+Use the right QoS/partition/reservation. E.g., --qos=teaching --reservation=aeGenomics2025 only when appropriate; remove them when not needed.
+
+Close idle interactive sessions & notebooks. If you port-forward Jupyter, shut it down after use. Don’t leave allocations running overnight without work.
+
+Be a good neighbor. Share big nodes fairly, avoid extreme oversubscription, and ask admins before unusual workloads (very large memory, many nodes, long times).
+
+# HPC Best Practices
+
+Follow these guidelines to make efficient and fair use of the cluster:
+
+- **Don’t compute on login nodes**  
+  Use `salloc` or `srun --pty bash` for interactive work, and `sbatch` for everything else.  
+  Log out when you’re done.
+
+- **Request only what you need**  
+  Right-size `--time`, `--mem` (or `--mem-per-cpu`), `--cpus-per-task`, and GPUs.  
+  Over-requesting slows everyone down and can reduce your priority. And eventual mean your data is done later than needed.
+
+- **Set clear job names & logs**  
+  Example:  
+```bash
+  --job-name=align -o slurm-%x-%j.out -e slurm-%x-%j.err
+```
+
