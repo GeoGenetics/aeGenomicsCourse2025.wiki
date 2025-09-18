@@ -55,16 +55,29 @@ Before running or creating jobs, it’s important to work in the correct folder.
 Go to the working folder (scratch space):
 
 ```
-  cd /projects/course_3/scratch/
+cd /projects/course_3/scratch/
 ```  
 
-This is where you should always do your work. It is your “scratch” directory where you can create and run files.
+## Creating a personal folder
 
-  All the course material is stored here:
+Let's create a personal folder for you, using `mkdir` and naming it your kuid
 ```
-  /projects/course_3/data/
+cd /projects/course_3/scratch/
+mkdir <KUID> 
+```
+and let's change directory to it
+```
+cd /projects/course_3/scratch/<KUID>
+```
+
+**This is where you should always do your work. It is your “scratch” directory where you can create and run files.**
+
+
+Throughout the course all material needed can be found here:
+```
+/projects/course_3/data/
 ```  
-You should not and cannot modify files in data/, but you can copy them to your scratch directory if needed.
+You should not and cannot modify files in data/, but you can copy/link them to your scratch directory if needed.
 
 | Command      |  Action                                          |
 |---------------------------------|-------------------------------|
@@ -73,12 +86,51 @@ You should not and cannot modify files in data/, but you can copy them to your s
 | cd folder/   |  change into a folder                            |
 | cd ..        |  go one level up                                 |
 | tree         |  go one level up                                 |
+| mkdir        |  make a directory                                |
+| ln -s        |  make a symbolic link to a file                  |
 
 Visual overview with tree:
 ```
-    tree /projects/course_3/data/
+tree /projects/course_3/data/
 ```
-  This gives a tree-like overview of files and folders.
+This gives a tree-like overview of files and folders, like this.
+
+/projects/course_3/data/
+|-- euka_dir
+|   |-- down_data.sh
+|   |-- euka_db.bins
+|   |-- euka_db.clade
+|   |-- euka_db.dist
+|   |-- euka_db.gbwt
+|   |-- euka_db.gfa
+|   |-- euka_db.gg
+|   |-- euka_db.giraffe.gbz
+|   |-- euka_db.min
+|   |-- euka_db.og
+|   |-- euka_db.ry
+|   |-- euka_db.snarls
+|   |-- euka_db.vg
+|   `-- slurm-40199662.out
+`-- soibean_dir
+    |-- down_data.sh
+    |-- make_graph_files.sh
+    |-- slurm-40199684.out
+    |-- soibean_db.baseFreq
+    |-- soibean_db.bins
+    |-- soibean_db.clade
+    |-- soibean_db.dist
+    |-- soibean_db.gbwt
+    |-- soibean_db.gfa
+    |-- soibean_db.gg
+    |-- soibean_db.min
+    |-- soibean_db.og
+    |-- soibean_db.snarls
+    |-- soibean_db.vg
+    |-- soibeanPlots.R
+    `-- soibean.yml
+
+```
+We are all set now, lets look at how to use the server and slurm system:
 
 ## Submitting Jobs Example
 
