@@ -85,7 +85,7 @@ rsync -avz ‘<your-ku-id>@mjolnirgate.unicph.domain:/projects/course_3/path/to/
 Once you have everything downloaded, you can run the script. There are additional notes on what is happening and what individual commands do in the R script. Ask away if you have any questions!
 
 
-soibean – Species-specific taxonomic classification and abundance estimation
+## soibean – Species-specific taxonomic classification and abundance estimation
 soibean takes a fastq as input that is filtered to only contain reads that belong to one taxon. After detecting taxa with euka, you can extract all reads from one detected taxon. For this, we need the tool seqtk, which we can load the module for. Let’ put this in a slurm script:
 ``` 
 #!/bin/bash
@@ -116,6 +116,8 @@ Let’s write a slurm script to run soibean:
 #SBATCH --job-name=run_soibean
 module load vgan/3.1.0
 vgan soibean -fq1 path/to/your/taxon/input/fastq --soibean_dir /projects/course_3/data/soibean_dir --tree_dir /projects/course_3/data/soibean_dir/tree_dir --dbprefix [taxon name] -o [output prefix] -t 30 --iter 100--burnin 20 -k 2 --chains 1
+```
+
 Please know the MCMC used in soibean does a lot of calculations and is therefore quite slow, especially with larger input fastqs. To save some time, we will limit the number of iterations the MCMC runs, but that will cause a higher level of uncertainty in the prediction and likely cause the MCMC statistics to be less optimal. It will still have to run overnight. 
 soibean outputs a separate file per chain per k (estimated number of sources). The endings of each file are a combination of k and the chain number. For example, the beanOut_Results13.mcmc file is for one source (k = 1) and chain number 3 (c = 3).
 
@@ -142,7 +144,7 @@ rsync -avz ‘<your-ku-id>@mjolnirgate.unicph.domain:/projects/course_3/data/soi
 ```
 For now, I will show you some of the results!
 
-## keelime 
+## keelime - Hybrid assembly for aeDNA using a pangenome graph
 
 
 # quicksand and kallisto analysis
