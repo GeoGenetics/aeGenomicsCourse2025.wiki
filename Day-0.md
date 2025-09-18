@@ -84,10 +84,10 @@ You should not and cannot modify files in data/, but you can copy/link them to y
 | pwd          |  shows your current directory (folder path)      |
 | ls           |  lists files and folders in the current directory|
 | cd folder/   |  change into a folder                            |
-| cd ..        |  go one level up                                 |
+| cd ..        |  tree-like overview of files and folders         |
 | tree         |  go one level up                                 |
 | mkdir        |  make a directory                                |
-| ln -s        |  make a symbolic link to a file                  |
+| ln -s        |  create a symbolic link to a file                |
 
 Visual overview with tree:
 ```
@@ -139,26 +139,38 @@ Now lets try and submit a simple job following the steps below:
 ### `srun`
 `srun` is used to run a command directly on the compute nodes. This is useful for interactive or quick jobs.
 
-**Example:**
-```bash
+Simple Example:
+```
 srun --time=00:10:00 --ntasks=1 hostname
 ```
-- `--time=00:10:00`: run for max 10 minutes  
-- `--ntasks=1`: request 1 task (CPU core)  
-- `hostname`: the command to run (here it prints the machine name)
+--time=00:10:00 : run for max 10 minutes
+--ntasks=1 : request 1 task (CPU core)
+hostname : the command to run (here it prints the machine name)
 
+Interactive Session Example (open a shell on a compute node):
+```
+srun -A teaching --reservation=aeGenomics2025 --cpus-per-task=2 --mem=5G --time=01:00:00 --pty bash
+```
+-A teaching : tells the system "charge this job to the teaching account."
+--reservation=aeGenomics2025 : ensures the job runs inside the reserved resources for the course.
+--pty bash : start an interactive bash shell on a compute node
+
+Useful when you want to test commands before putting them into a job script
 ### `sbatch`
 `sbatch` is used to submit jobs via a script. This is the most common way to run longer or more complex jobs.
 
 ### Let's create a job script (job.sh)
 
-For longer or more complex jobs, you’ll use sbatch. First, create the script file.
-We’ll use **nano**, which is one of the simplest command-line text editors in Linux. When you open it, the screen becomes an editor where you can type or paste text. At the bottom of the screen, nano shows shortcuts like ^X (exit), ^O (save). Here, ^ means the Ctrl key.
+For _**longer or more complex jobs**_, you’ll use `sbatch`. First, create the script file.
+We’ll use `nano`, which is one of the simplest command-line text editors in Linux. When you open it, the screen becomes an editor where you can type or paste text. At the bottom of the screen, nano shows shortcuts like ^X (exit), ^O (save). Here, ^ means the Ctrl key.
 
 Open a new file with nano:
+```
+nano job.sh
+```
+Example job script (job.sh), copy the text and paste it into nano (in the terminal):
 
-**Example job script (`job.sh`):**
-```bash
+```
 #!/bin/bash
 #SBATCH -A teaching
 #SBATCH --reservation=aeGenomics2025
@@ -166,15 +178,33 @@ Open a new file with nano:
 #SBATCH --mem=10G
 #SBATCH --time=00:01:00
 #SBATCH --job-name=my_job
-#SBATCH --output=output_hello_log.txt
+#SBATCH --output=output_log.txt
 
 echo "Hello from Mjolnir!"
 ```
+
+To save and exit nano do:
+
+`Press Ctrl+O, then Enter`
+
+`Press Ctrl+X to exit`
+
 
 Submit it with:
 ```bash
 sbatch --time=00:05:00 --cpus-per-task=1 --ntasks=1 --mem=1G job.sh
 ```
+
+Now lets check the output_log.txt 
+
+```
+more output_hello_log.txt 
+```
+`it should now contain 
+[<KUID>@mjolnirgate01fl ~]$ more output_log.txt 
+Hello from Mjolnir!`
+
+
 
 ---
 
