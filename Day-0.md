@@ -196,7 +196,7 @@ Shows accounting information (what ran, how long, how many resources used etc).
 
 **Example:**
 ```bash
-sacct -j <jobid> --format=JobID,JobName,Partition,AllocCPUs,State,ExitCode,Elapsed
+sacct -u <KU-ID> --format=JobID,JobName,Partition,AllocCPUs,State,ExitCode,Elapsed
 ```
 
 ### `scancel`
