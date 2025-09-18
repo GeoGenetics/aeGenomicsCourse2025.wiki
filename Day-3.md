@@ -44,44 +44,48 @@ Reflect on what are you observing in the different plots, are there taxa that ma
 
 Collect plots, reflect on what you are observing. Start thinking of how you can present your groups results, thoughts etc on friday afternoon.  
 
-
-# Euka - a tetrapodic and arthropodic taxa detection from modern and ancient environmental DNA using pangenomic reference graphs
-
-To run euka we first need to download the graph database:
-```
-cd ~/course/wdir/day3
-mkdir euka_dir 
-wget -nc -l1 --no-parent -P . ftp://ftp.healthtech.dtu.dk:/public/euka_files/*
-```
-This can take a few minutes, please be patient. Once everything is downloaded we can run euka. With ```--euka_dir ``` we define the path to the directory containing our graph database. ```-o``` is your chosen output prefix and ```--outFrag``` produces a list of all read names per taxon (we need this for later). 
-You can always check out all available command options for euka with the following command:
-```
-~/course/data/vgan/bin/vgan euka
+##euka - a tetrapodic and arthropodic taxa detection from modern and ancient environmental DNA using pangenomic reference graphs
+To run euka, we first need to check on the graph database. Everything you need should be in ``` ls /projects/course_3/data/euka_dir ```. Have a look! 
+euka is preinstalled on Mjolnir. We can load it with: 
+``` module load vgan/3.1.0```
+IMPORTANT: This line should be included in all your slurm scripts that you run. 
+The next thing, we need to consider is to point euka to the correct database files. We do this with ```--euka_dir``` option, which takes the path to the directory containing our graph database (```projects/course_3/data/euka_dir ```). 
+Then we need to define our input file. euka only takes FastQ files as input, they have to be trimmed and merged. We read in the FastQ input with ```-fq1``` followed by the path to your FastQ file. 
+```-o``` is your chosen output prefix, and ```--outFrag``` produces a list of all read names per taxon (we need this for later). You can always check out all available command options for euka with the following command:
+```vgan euka```
+Let’s write a slurm script to run euka: 
 ``` 
+#!/bin/bash
+#SBATCH -A teaching
+#SBATCH --reservation=aeGenomics2025
+#SBATCH --qos=teaching
+#SBATCH --cpus-per-task=20
+#SBATCH --mem=60G
+#SBATCH --time=02:00:00
+#SBATCH --job-name=run_euka
+module load vgan/3.1.0
+vgan euka -fq1 /path/tp/your/fastq.fq.gz --euka_dir /projects/course_3/data/euka_dir -o [output prefix] --outFrag -t 20 
 ```
-cd ~/course/wdir/day3/
-~/course/data/vgan/bin/vgan euka -fq1 path/to/your/input/fastq --euka_dir ~/course/wdir/day3/euka_dir/ -o [output prefix] --outFrag -t 5
+
+You can add more than one run of euka to your slurm script. For example, you can run all FastQ files after one another in the same script. Using a loop or just writing out all the commands. Just remember to use different output prefixes; otherwise, you will overwrite your own results. 
+euka outputs a few different files. The first look should be in the [output prefix]_detected.tsv file, which provides an overview of all detected taxa.
+[output prefix]_abundance.tsv file provides an overview of all taxa in the database and how many reads have mapped to it.
+[output prefix]_coverage.tsv file shows the number of reads mapped to every bin of a detected taxon
+[output prefix]_inSize.tsv file shows the fragment length of each read assigned to a detected taxa
+[output prefix]_FragNames.tsv file shows the read names of each read assigned to a detected taxa
+## Plotting 
+To plot euka’s results, we will switch to RStudio on your own computer. You can download the plotting script here: 
 ```
-If you would like to input more than one fastq file to be analysed together please use a file descriptor:
+rsync -avz ‘<your-ku-id>@mjolnirgate.unicph.domain:/projects/course_3/data/euka_dir/plotting_script.R' your/output/path/here
 ```
-~/course/data/vgan/bin/vgan euka -fq1 <(zcat path/to/your/input/fastq1 path/to/your/input/fastq2) --euka_dir ~/course/wdir/day3/euka_dir/ -o [output prefix] --outFrag
+The same way we want to download all our euka files: 
 ```
-euka outputs a few different files. The first look should be in the [output prefix]_detected.tsv file, which provides an overview of all detected taxa. 
-- [output prefix]_abundance.tsv file provides an overview of all taxa in the database and how many reads have mapped to it.
-- [output prefix]_coverage.tsv file shows the number of reads mapped to every bin of a detected taxon
-- [output prefix]_inSize.tsv file shows the fragment length of each read assigned to a detected taxa
-- [output prefix]_FragNames.tsv file shows the read names of each read assigned to a detected taxa
-- For each detected taxa you get a .prof file which contains the damage profil for the reads of that taxon - you can have a look if its ancient.
-All these results can be plotted using provided plotting scripts. 
-Please be aware that these script need specific R packages installed, to be able to plot you need to create a conda environment with the provided euka.yml file:
+rsync -avz ‘<your-ku-id>@mjolnirgate.unicph.domain:/projects/course_3/path/to/your/euka/output/files/*.tsv’ your/output/path/here
 ```
-conda env create -f ~/course/data/vgan/bin/euka.yml
-conda activate euka
-```
-Now, we can plot:
-```
-~/course/data/vgan/share/vgan/plottingScripts/visualize_detected_taxa.sh [output prefix]
-```
+Once you have everything downloaded, you can run the script. There are additional notes on what is happening and what individual commands do in the R script. Ask away if you have any questions!
+
+
+
 ## soibean - Species specific taxonomic classification and abundance estimation
 soibean takes a fastq as input that is filtered to only contain reads that belong to one taxon. After detecting taxa with euka you can extract all reads from one detected taxon.
 For this we need the tool ```seqtk``` - it should be available in provided conda env2 or mapping. Otherwise, it would need to be installed using conda.
