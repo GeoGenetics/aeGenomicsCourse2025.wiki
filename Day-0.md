@@ -95,41 +95,7 @@ tree /projects/course_3/data/
 ```
 This gives a tree-like overview of files and folders, like this.
 
-/projects/course_3/data/
-|-- euka_dir
-|   |-- down_data.sh
-|   |-- euka_db.bins
-|   |-- euka_db.clade
-|   |-- euka_db.dist
-|   |-- euka_db.gbwt
-|   |-- euka_db.gfa
-|   |-- euka_db.gg
-|   |-- euka_db.giraffe.gbz
-|   |-- euka_db.min
-|   |-- euka_db.og
-|   |-- euka_db.ry
-|   |-- euka_db.snarls
-|   |-- euka_db.vg
-|   `-- slurm-40199662.out
-`-- soibean_dir
-    |-- down_data.sh
-    |-- make_graph_files.sh
-    |-- slurm-40199684.out
-    |-- soibean_db.baseFreq
-    |-- soibean_db.bins
-    |-- soibean_db.clade
-    |-- soibean_db.dist
-    |-- soibean_db.gbwt
-    |-- soibean_db.gfa
-    |-- soibean_db.gg
-    |-- soibean_db.min
-    |-- soibean_db.og
-    |-- soibean_db.snarls
-    |-- soibean_db.vg
-    |-- soibeanPlots.R
-    `-- soibean.yml
 
-```
 We are all set now, lets look at how to use the server and slurm system:
 
 ## Submitting Jobs Example
