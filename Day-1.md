@@ -261,13 +261,13 @@ Given that ancient environmental DNA often involves short (100-50 Bp) to ultra-s
 
 ### The database is perhaps one of the most important driving factors in specificity (accuracy) and sensitivity (in faster modes reads might not match) of your analysis, besides the settings during the mapping. there is a balance between speed, sensitivity and specificity.  
 
-# Choose your groups working dir for the assignment
+### Choose your groups working dir for the assignment
 cd ~/projects/course_3/scratch/<groupX> 
 
-# Link the 6 FASTQ files provided for Prof. Brown’s samples
+### Link the 6 FASTQ files provided for Prof. Brown’s samples
 ln -s ~/projects/course_3/data/day1/fastq/*fq.gz .
 
-# Make a clean sample list (one basename per line, no extensions)
+### Make a clean sample list (one basename per line, no extensions)
 for f in *.fq.gz; do basename "${f%.fq.gz}"; done | sort -u > sample.list
 wc -l sample.list   # should be 6
 
@@ -294,7 +294,7 @@ If so, then you are ready to find your group members and continue with the group
 
 In the GitHub classroom, there is an assignment that finalises this day-1 course.
 
-## Group assignment "mapping your data"
+## Mapping your data
 
 Now with the knowledge you have obtained in today's exercises please pair up in your groups and begin by
 1. draw an outline of a workflow for each step in which you plan to process the 6 samples from Prof. Brown. 
