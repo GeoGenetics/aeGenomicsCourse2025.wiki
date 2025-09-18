@@ -115,7 +115,7 @@ hostname : the command to run (here it prints the machine name)
 
 Interactive Session Example (open a shell on a compute node):
 ```
-srun -A teaching --reservation=aeGenomics2025 --cpus-per-task=2 --mem=5G --time=01:00:00 --pty bash
+srun -A teaching --reservation=aeGenomics2025 --cpus-per-task=2 --mem=1G --time=00:05:00 --pty bash
 ```
 -A teaching : tells the system "charge this job to the teaching account."
 --reservation=aeGenomics2025 : ensures the job runs inside the reserved resources for the course.
