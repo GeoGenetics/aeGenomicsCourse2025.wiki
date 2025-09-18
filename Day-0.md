@@ -263,7 +263,7 @@ Close idle interactive sessions & notebooks. If you port-forward Jupyter, shut i
 
 Be a good neighbor. Share big nodes fairly, avoid extreme oversubscription, and ask admins before unusual workloads (very large memory, many nodes, long times).
 
-# HPC Best Practices
+# HPC/Slurm Best Practices
 
 Follow these guidelines to make efficient and fair use of the cluster:
 
@@ -277,7 +277,5 @@ Follow these guidelines to make efficient and fair use of the cluster:
 
 - **Set clear job names & logs**  
   Example:  
-```bash
-  --job-name=align -o slurm-%x-%j.out -e slurm-%x-%j.err
-```
+`  --job-name=align -o slurm-%x-%j.out -e slurm-%x-%j.err`
 
