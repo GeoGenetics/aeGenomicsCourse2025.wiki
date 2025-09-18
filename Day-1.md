@@ -261,25 +261,22 @@ Given that ancient environmental DNA often involves short (100-50 Bp) to ultra-s
 
 ### The database is perhaps one of the most important driving factors in specificity (accuracy) and sensitivity (in faster modes reads might not match) of your analysis, besides the settings during the mapping. there is a balance between speed, sensitivity and specificity.  
 
-First, activate the environment that has bowtie2 and samtools
-```
-conda activate env1
-```
+# Choose your groups working dir for the assignment
+cd ~/projects/course_3/scratch/<groupX> 
 
-Now explore the bowtie2 manual pages, you can quickly see the shortcuts for all options, default settings and 
+# Link the 6 FASTQ files provided for Prof. Brown’s samples
+ln -s ~/projects/course_3/data/day1/fastq/*fq.gz .
+
+# Make a clean sample list (one basename per line, no extensions)
+for f in *.fq.gz; do basename "${f%.fq.gz}"; done | sort -u > sample.list
+wc -l sample.list   # should be 6
+
+
+Let's first test that the command runs
 
 ```
-bowtie2 --help
-```
-
-By default, bowtie2 reports the alignments in uncompressed sam format to the stdout (printed in the terminal window).
- 
-```
-bowtie2 --threads 5 -k 100 -x ~/course/data/day1/db/aegenomics.db3 -U PRI-TJPGK-CATN-26-28.vs.fq.gz --no-unal
-```
-One can therefore pipe the output into samtools view specifying that it should be converted/saved as a compressed .sam file e.g. .bam. In the example below we are running the end-to-end alignment with --sensitive (-D 15 -R 2 -N 0 -L 22 -i S,1,1.15 (default))
-```
-bowtie2 --threads 5 -k 100 -x ~/course/data/day1/db/aegenomics.db3 -U PRI-TJPGK-CATN-26-28.vs.fq.gz --no-unal | samtools view -bS - > PRI-TJPGK-CATN-26-28.bam
+module load bowtie2 samtools   
+srun -A teaching --reservation=aeGenomics2025 --cpus-per-task=5 --mem=50G --time=00:15:00 bowtie2 --threads 5 -k 100 -x ~/projects/course_3/data/day1/db/aegenomics.db3 -U fastq/PRI-TJPGK-CATN-26-28.vs.fq.gz --no-unal | samtools view -bS - > PRI-TJPGK-CATN-26-28.bam
 ```
 
 It should now print something like this to stdout
