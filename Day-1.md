@@ -263,6 +263,22 @@ END {
 }' PRI-TJPGK-CATN-26-28.vs.fq.gz.read_length.txt
 ```
 
+If you want to download the read length file(s) to your local computer so you can work with them in R or another program, you can use rsync. For example:
+
+```
+rsync -av <KUID>@mjolnirgate01fl:/projects/course_3/scratch/<KUID>/*.read_length.txt /path/to/your/folder/
+```
+
+In this command, replace `<KUID>` with your user ID on the cluster, and replace `/path/to/your/folder/` with the destination folder on your local machine.
+
+The wildcard `*` ensures that all files ending with `.read_length.txt` are copied from the remote directory to your local directory.
+
+If you want to upload files from your local machine back to the cluster, you simply reverse the order of the paths. For example:
+
+```
+rsync -av /path/to/your/folder/*.read_length.txt <KUID>@mjolnirgate01fl:/projects/course_3/scratch/<KUID>/
+```
+
 ## Competitive mapping
 
 Once your reads have been quality-checked, the next step is to align them to a reference database. This stage is critical because both the choice of alignment tool and the database itself strongly influence the accuracy and sensitivity of your results.
@@ -276,16 +292,13 @@ In this tutorial, the focus is on `Bowtie2`. The main reason is that ancient env
 **Equally important is the choice of database**. The database largely determines how specific and sensitive your analysis will be. A large or complex database increases sensitivity but can slow the process down, while a smaller one may miss real matches. In practice, there is always a trade-off between speed, sensitivity, and specificity, and the optimal balance depends on the goals of your study. 
 
 ### Choose your groups working dir for the assignment
-cd ~/projects/course_3/scratch/<groupX> 
+cd ~/projects/course_3/scratch/groupX
 
-### Link the 6 FASTQ files provided for Prof. Brown’s samples
+### Link the 6 sequencing files provided for Prof. Brown’s samples
 ln -s ~/projects/course_3/data/day1/fastq/*fq.gz .
 
-### Make a clean sample list (one basename per line, no extensions)
-for f in *.fq.gz; do basename "${f%.fq.gz}"; done | sort -u > sample.list
-wc -l sample.list   # should be 6
 
-Let's first test that the command runs
+Let's first test that the command works
 
 ```
 module load bowtie2 samtools   
@@ -305,21 +318,19 @@ If so, then you are ready to find your group members and continue with the group
 
 # Group assignment 
 
-In the GitHub classroom, there is an assignment that finalises this day-1 course.
-
 ## Mapping your data
 
 Now with the knowledge you have obtained in today's exercises please pair up in your groups and begin by
 1. draw an outline of a workflow for each step in which you plan to process the 6 samples from Prof. Brown. 
-1a. make a symbolic link to the remaining files using the command below
-```
-ln -s ~/course/data/shared/fastq/*fq.gz ~/course/wdir/mapping/
-```
 2. for each step discuss with your group members which parameters to set and write down the arguments for selecting these. 
-3. next make first a loop that removes duplicated sequences in your files
-4. then make a loop that one by one will loop over each dereplicated file and map each read to the provided database using --threads 5. 
-5. write all commands in your GitHub repo by accepting the classroom assignment, with comments explaining what each step does. And push the changes to finalise the assignment.
-6. if time permits you could also add the read length extraction and even a plot perhaps? 
+3. if time permits you could also add the read length extraction and even a plot perhaps? 
+
+If you are comfortable with it you are welcome to make a loop that trims, deduplicates and maps all reads in all samples. But you can also find a bash script that will do the job `/projects/course_3/data/day1/scripts/`. 
+
+Let's get the jobs in queue, but before you copy paste below command please change the path to point it at you folder with the link to your fastq's
+```
+sbatch --chdir=/projects/course_3/scratch/**<groupX>**/day1 --array=0-$(($(wc -l < sample.list)-1))        /projects/course_3/data/day1/scripts/trim_dedupe_map_array.sh
+```
 
 
 ### Mapping and filtering cheat loop!
