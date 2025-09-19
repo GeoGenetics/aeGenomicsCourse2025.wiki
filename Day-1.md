@@ -188,23 +188,39 @@ samtools view file.trimmed.bam | head
 Go to your working directory (wdir) and make a new folder called mapping
 
 ```
-cd ~/course/wdir/
-mkdir mapping
-cd mapping
+cd /projects/course_3/scratch/<KUID>
+mkdir day1
+cd day1
 ```
 Make a symbolic link to one of the fastq files
 
 ```
-ln -s ~/course/data/day1/fastq/PRI-TJPGK-CATN-26-28.fq.gz .
-ls -l
+ln -s /projects/course_3/data/day1/fastq/PRI-TJPGK-CATN-26-28.fq.gz .
+ls -lh
 ```
+(hint, to unlink it do `unlink PRI-TJPGK-CATN-26-28.fq.gz`)
 
 Let's check how the file looks to verify that it is a fastq file and that the file in fact have been trimmed. 
 
 ```
 zcat PRI-TJPGK-CATN-26-28.fq.gz | head -40
 ```
-This prints the first 40 lines of the file to stdout. 
+This prints the first 40 lines of the file to stdout. You might notice that all sequences are identical length. This is because the data has not been trimmed for adapter sequences.
+
+## let's trim the adaptors
+We first load the module (programme) we need
+``` 
+module load fastp
+```
+Then lets call for the help page to find the usage information
+```
+fastp --help
+```
+
+Can you find the options in the page, what are the options doing? 
+```
+srun -A teaching --reservation=aeGenomics2025 --cpus-per-task=2 --mem=10G --time=00:15:00 fastp -i PRI-TJPGK-CATN-26-28.fq.gz -o PRI-TJPGK-CATN-26-28.trim.fq.gz -D --dup_calc_accuracy 5 -g -x -q 30 -e 25 -l 30 -y -p -h {}.fastp.report.html -w 2
+```
 
 ## remove of duplicates using [vsearch](https://github.com/torognes/vsearch) and filter sequences shorter than 30Bp
 ```
