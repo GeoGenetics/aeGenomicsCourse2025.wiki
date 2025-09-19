@@ -314,7 +314,9 @@ It should now print something like this to stdout
     108113 (2.95%) aligned >1 times
 5.33% overall alignment rate
 ```
-If so, then you are ready to find your group members and continue with the group assignment. Please also, but please start with reflecting what these statistics mean and about the overall alignment rate. Hint, would it be natural to have almost 100% of the reads aligned from a metagenome? 
+Before moving on to the group assignment, take a moment to reflect on these mapping statistics. What do they tell you about the data and the overall alignment rate?
+
+Hint: In metagenomic datasets, what would you expect to align to a reference genome database, would this be high or is it natural to see only a small fraction mapping? And why?
 
 # Group assignment 
 
@@ -329,7 +331,7 @@ If you are comfortable with it you are welcome to make a loop that trims, dedupl
 
 Let's get the jobs in queue, but before you copy paste below command please change the path to point it at you folder with the link to your fastq's
 ```
-sbatch --chdir=/projects/course_3/scratch/**<groupX>**/day1 --array=0-$(($(wc -l < sample.list)-1))        /projects/course_3/data/day1/scripts/trim_dedupe_map_array.sh
+sbatch --chdir=/projects/course_3/scratch/**<groupX>**/day1 --array=0-$(($(wc -l < sample.list)-1)) /projects/course_3/data/day1/scripts/trim_dedupe_map_array.sh
 ```
 
 ### Monitoring your jobs in SLURM
@@ -338,7 +340,7 @@ Once you submit a job with `sbatch`, SLURM gives you a `JobID` (e.g. 40202932). 
 
 1. See your jobs in the queue
 ```
-squeue -u $USER
+squeue -u <KU-ID>
 ```
 This shows all jobs you own, with their JobIDs, names, state (PD = pending, R = running), and time used.
 
@@ -361,7 +363,7 @@ This shows the final state (e.g. COMPLETED, FAILED, CANCELLED), the exit code, a
 
 To see all your jobs today:
 ```
-sacct -u $USER --starttime=00:00
+sacct -u <KU-ID> --starttime=00:00
 ```
 
 4. Check log files
