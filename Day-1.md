@@ -306,19 +306,14 @@ srun -A teaching --reservation=aeGenomics2025 --cpus-per-task=5 --mem=50G --time
 ```
 
 It should now print something like this to stdout
-
+```
 3667390 reads; of these:
-
   3667390 (100.00%) were unpaired; of these:
-
     3471919 (94.67%) aligned 0 times
-
     87358 (2.38%) aligned exactly 1 time
-
     108113 (2.95%) aligned >1 times
-
 5.33% overall alignment rate
-
+```
 If so, then you are ready to find your group members and continue with the group assignment. Please also, but please start with reflecting what these statistics mean and about the overall alignment rate. Hint, would it be natural to have almost 100% of the reads aligned from a metagenome? 
 
 # Group assignment 
