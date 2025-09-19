@@ -115,7 +115,7 @@ Let’s write a slurm script to run soibean:
 #SBATCH --time=10:00:00
 #SBATCH --job-name=run_soibean
 module load vgan/3.1.0
-vgan soibean -fq1 path/to/your/taxon/input/fastq --soibean_dir /projects/course_3/data/soibean_dir --tree_dir /projects/course_3/data/soibean_dir/tree_dir --dbprefix [taxon name] -o [output prefix] -t 30 --iter 100--burnin 20 -k 2 --chains 1
+vgan soibean -fq1 path/to/your/taxon/input/fastq --soibean_dir /projects/course_3/data/soibean_dir --tree_dir /projects/course_3/data/soibean_dir/tree_dir --dbprefix [taxon name] -o [output prefix] -t 30 --iter 100--burnin 20 -k 2 --chains 1 -M [taxon name].rec
 ```
 
 Please know the MCMC used in soibean does a lot of calculations and is therefore quite slow, especially with larger input fastqs. To save some time, we will limit the number of iterations the MCMC runs, but that will cause a higher level of uncertainty in the prediction and likely cause the MCMC statistics to be less optimal. It will still have to run overnight. 
@@ -146,10 +146,49 @@ For now, I will show you some of the results!
 
 ## keelime - Hybrid assembly for aeDNA using a pangenome graph
 
+keelime is a for-now unpublished tool that I hid in the v3.1.0 of vgan. The goal was to build a hybrid of a de novo and a reference-based assembler to capture genetic variation, but still work at low-coverage data. Keelime expects a FastQ file as input, where we are sure that the reads belong to one species (as we have checked with soibean). 
+It then uses the same pangenome graph input as soibean – one graph for the taxon of the species you detected. 
+The first thing you need to know is the path name of the species within your graph. You can check soibean’s Result file to get the exact name. It is crucial; otherwise, keelime doesn’t know which of the paths in the graph to work off of. 
+In this example the path name is ``` NC_003426.1_Ursus_americanus_mitochondrion__complete_genome```.  Let’s build the slurm file: 
+
+``` 
+#!/bin/bash
+#SBATCH -A teaching
+#SBATCH --reservation=aeGenomics2025
+#SBATCH --qos=teaching
+#SBATCH --cpus-per-task=5
+#SBATCH --mem=5G
+#SBATCH --time=01:00:00
+#SBATCH --job-name=run_keelime
+module load vgan/3.1.0
+vgan keelime -fq1 path/to/your/taxon/input/fastq --keelime_dir /projects/course_3/data/soibean_dir --dbprefix [taxon name] -o [output prefix] -t 5 -p [NC_003426.1_Ursus_americanus_mitochondrion__complete_genome] -M [taxon name].rec
+```
+You will see four different output files. We have the _Contig.fa.gz, which contains the unconnected contigs that the de novo assembly part collected, and the _Consenus.fa.gz file, which has the completed mitochondrial genome assembly. The other two files are information about each assembled base – the number of reads that supported the position, as well as the estimated likelihood for that. We continue with the Consensus.fa.gz file. 
+Let’s put it back with the rest of the reference sequences and build a phylogenetic tree: 
+```
+#!/bin/bash
+#SBATCH -A teaching
+#SBATCH --reservation=aeGenomics2025
+#SBATCH --qos=teaching
+#SBATCH --cpus-per-task=5
+#SBATCH --mem=25G
+#SBATCH --time=01:00:00
+module load mafft
+module load raxml
+/projects/course_3/data/soibean_dir/vg paths -F -x /projects/course_3/data/soibean_dir/[taxon name].og | gzip  > [taxon name].fa.gz
+zcat  [output prefix]Consensus.fa.gz [output prefix]Consensus.fa.gz > new_alignment.fa
+mafft new_alignment.fa > new_alignment.msa.fa 
+raxmlHPC-PTHREADS -s new_alignment.msa.fa -m GTRCATX -n outputname -p 76 -T 40 -d --HKY85
+```
+
+To look at the tree, you should download it onto your local machine. Then you can visualise it with a viewer such as seaview. 
+Your assembled sequence should align with the species that we already estimated with soibean, but probably shows some differences due to its ancient nature. 
+
+
 
 # quicksand and kallisto analysis
 
-Unfortunately we couldn't get quicksand to run on the virtual machines, so I ran quicksand on the test samples, and then copied the output to `$qsdir`.
+Unfortunately we couldn't get quicksand to run on the virtual machines, so I ran quicksand on the test samples and then copied the output to `$qsdir`.
 
 ## activate environments, etc
 
