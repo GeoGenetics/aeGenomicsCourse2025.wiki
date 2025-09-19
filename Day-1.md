@@ -207,7 +207,7 @@ zcat PRI-TJPGK-CATN-26-28.fq.gz | head -40
 ```
 This prints the first 40 lines of the file to stdout. You might notice that all sequences are identical length. This is because the data has not been trimmed for adapter sequences.
 
-## let's trim the adaptors
+## let's trim the adapters
 We first load the module (programme) we need
 ``` 
 module load fastp
@@ -219,33 +219,34 @@ fastp --help
 
 Can you find the options in the page, what are the options doing? 
 ```
-srun -A teaching --reservation=aeGenomics2025 --cpus-per-task=2 --mem=10G --time=00:15:00 fastp -i PRI-TJPGK-CATN-26-28.fq.gz -o PRI-TJPGK-CATN-26-28.trim.fq.gz -D --dup_calc_accuracy 5 -g -x -q 30 -e 25 -l 30 -y -p -h {}.fastp.report.html -w 2
+srun -A teaching --reservation=aeGenomics2025 --cpus-per-task=2 --mem=30G --time=00:15:00 fastp -i PRI-TJPGK-CATN-26-28.fq.gz -o PRI-TJPGK-CATN-26-28.trim.fq.gz -D --dup_calc_accuracy 5 -g -x -q 30 -e 25 -l 30 -y -p -h PRI-TJPGK-CATN-26-28.fastp.report.html -w 2
 ```
-
+Besides from trimming the adapters, 
 ## remove of duplicates using [vsearch](https://github.com/torognes/vsearch) and filter sequences shorter than 30Bp
 ```
 vsearch --help
 ```
 After viewing the options try and run the test.fq
 ```
-vsearch --fastx_uniques PRI-TJPGK-CATN-26-28.fq.gz --fastqout PRI-TJPGK-CATN-26-28.vs.fq --minseqlength 30 --strand both
+srun -A teaching --reservation=aeGenomics2025 --cpus-per-task=2 --mem=30G --time=00:15:00 vsearch --fastx_uniques PRI-TJPGK-CATN-26-28.trim.fq.gz --fastqout PRI-TJPGK-CATN-26-28.vs.fq --minseqlength 30 --strand both
 ```
 and we zip the file to compress the size. It is always good practice to compress your files when possible.
 ```
-gzip PRI-TJPGK-CATN-26-28.vs.fq
+srun -A teaching --reservation=aeGenomics2025 --cpus-per-task=2 --mem=30G --time=00:15:00 gzip PRI-TJPGK-CATN-26-28.vs.fq
 ```
 We can now check that the read count has changed in the files by simply counting the lines in each file
 
 ```
-zcat PRI-TJPGK-CATN-26-28.vs.fq.gz | wc -l
-zcat PRI-TJPGK-CATN-26-28.fq.gz | wc -l
+srun -A teaching --reservation=aeGenomics2025 --cpus-per-task=1 zcat PRI-TJPGK-CATN-26-28.trim.fq.gz | wc -l
+srun -A teaching --reservation=aeGenomics2025 --cpus-per-task=1 zcat PRI-TJPGK-CATN-26-28.vs.fq.gz | wc -l
+srun -A teaching --reservation=aeGenomics2025 --cpus-per-task=1 zcat PRI-TJPGK-CATN-26-28.fq.gz | wc -l
 ```
 
 ## Read length distribution of the raw data how does it look.
 ```
-zcat PRI-TJPGK-CATN-26-28.vs.fq.gz | awk '{if(NR%4==2) print length($1)}' | sort -n | uniq -c > PRI-TJPGK-CATN-26-28.vs.fq.gz.read_length.txt
+srun -A teaching --reservation=aeGenomics2025 --cpus-per-task=1 zcat PRI-TJPGK-CATN-26-28.vs.fq.gz | awk '{if(NR%4==2) print length($1)}' | sort -n | uniq -c > PRI-TJPGK-CATN-26-28.vs.fq.gz.read_length.txt
 ```
-Now view this file in the terminal using more or cat or a text editor.
+Now view this file in the terminal using `more` or `cat` or a text editor (`nano`).
 
 You can also use the command below to view the distribution more graphically by copy and pasting the following command.
 
@@ -253,7 +254,7 @@ You can also use the command below to view the distribution more graphically by 
 awk '
 { c[$2]=$1; if ($1>max) max=$1 }                 # c[length]=count
 END {
-  for (l=30; l<=151; l++) if (l in c) {
+  for (l=30; l<=80; l++) if (l in c) {
     n = int((c[l]/max)*60)                        # scale to 60 chars wide
     printf "%4d | ", l
     for (i=0;i<n;i++) printf "#"
@@ -262,20 +263,17 @@ END {
 }' PRI-TJPGK-CATN-26-28.vs.fq.gz.read_length.txt
 ```
 
-## Mapping of reads to a custom database
+## Competitive mapping
 
-Align your quality-checked reads (refer to this repository for suggested quality controls before alignment) against the database, an example:
-Bowtie2 (https://bowtie-bio.sourceforge.net/bowtie2/manual.shtml) and BWA (https://bio-bwa.sourceforge.net/bwa.shtml) are popular alignment tools used in bioinformatics to map short DNA sequences (reads) to a reference genome. Both Bowtie2 and BWA are alignment tools used to map short DNA reads to a reference genome. Bowtie2 is favoured for its speed and memory efficiency, while BWA is known for its versatility and accuracy, with different modes optimized for various read types and use cases. The choice between them depends on the specific requirements of your sequencing project.
+Once your reads have been quality-checked, the next step is to align them to a reference database. This stage is critical because both the choice of alignment tool and the database itself strongly influence the accuracy and sensitivity of your results.
 
-There are alternatives to the alignment tools, where the k-mer-based metagenomic classification tools: Kraken2, Kraken-Uniq, and Kaiju, are probably the most used examples. While the k-mer matching approach is good for rapidly assigning taxonomic labels to DNA sequences. it suffers from accuracy and is often limited to taxonomic classification only.
+Two of the most widely used aligners are `Bowtie2` and `BWA`. `Bowtie2` is fast and memory-efficient, making it well suited for mapping short reads when speed is important. `BWA`, on the other hand, is highly versatile and accurate, offering different modes optimized for different read types and experimental setups. Both tools serve the same general purpose of mapping short DNA reads to a reference genome, but the best choice depends on the specific needs of your project. However, `Bowtie2` has a vital option that `BWA` lacks, it allows for parsing multiple alignments per read, which makes it ideal for competitive mapping.
 
-In this tutorial, we will dig into the bowtie2 aligner and how to use it combined with downstream tools to not only taxonomically classify reads
+Instead of alignment, some workflows rely on k-mer–based classification tools such as `Kraken2`, `Kraken-Uniq`, and `Kaiju`. These are extremely fast and perform well for assigning taxonomic labels to DNA sequences, but they typically sacrifice accuracy and are limited to classification rather than providing detailed alignment information.
 
-The database is perhaps one of the most important driving factors in specificity (accuracy) and sensitivity (in faster modes reads might not match) of your analysis, besides the settings during the mapping. However, there should be a balance between speed, sensitivity and specificity. 
+In this tutorial, the focus is on `Bowtie2`. The main reason is that ancient environmental DNA often consists of very short molecules, sometimes only 30–100 base pairs long. Bowtie2’s default end-to-end alignment mode is particularly suitable for handling such fragments. Another advantage is that Bowtie2 allows a single read to align to multiple references, a feature not offered by BWA. This flexibility is important because conserved genomic regions across different species can recruit identical reads. Under default mapper settings these reads usually receive low mapping quality and are filtered out, but in the context of environmental DNA analysis they may still hold valuable taxonomic information.
 
-Given that ancient environmental DNA often involves short (100-50 Bp) to ultra-short (50-30Bp) DNA molecules, it is recommended to use end-to-end alignments, which are the default setting in the bowtie2 options. Why we have preferred bowtie2 over bwa, is explained by the fact that bowtie2 offers crucial options that for example allow us to parse multiple alignments to different references by one read which bwa does not. This is important as conserved regions across different species can recruit identical reads and hence by default settings in both mappers will get a low mapping quality. Now this would often be filtered in normal ancient DNA pipelines, however, these conserved regions can still have taxonomical value. 
-
-### The database is perhaps one of the most important driving factors in specificity (accuracy) and sensitivity (in faster modes reads might not match) of your analysis, besides the settings during the mapping. there is a balance between speed, sensitivity and specificity.  
+**Equally important is the choice of database**. The database largely determines how specific and sensitive your analysis will be. A large or complex database increases sensitivity but can slow the process down, while a smaller one may miss real matches. In practice, there is always a trade-off between speed, sensitivity, and specificity, and the optimal balance depends on the goals of your study. 
 
 ### Choose your groups working dir for the assignment
 cd ~/projects/course_3/scratch/<groupX> 
@@ -286,7 +284,6 @@ ln -s ~/projects/course_3/data/day1/fastq/*fq.gz .
 ### Make a clean sample list (one basename per line, no extensions)
 for f in *.fq.gz; do basename "${f%.fq.gz}"; done | sort -u > sample.list
 wc -l sample.list   # should be 6
-
 
 Let's first test that the command runs
 
