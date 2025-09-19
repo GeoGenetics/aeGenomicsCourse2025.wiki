@@ -307,12 +307,17 @@ srun -A teaching --reservation=aeGenomics2025 --cpus-per-task=5 --mem=50G --time
 
 It should now print something like this to stdout
 
-3906012 reads; of these:
-  3906012 (100.00%) were unpaired; of these:
-    11682 (0.30%) aligned 0 times
-    1138334 (29.14%) aligned exactly 1 time
-    2755996 (70.56%) aligned >1 times
-99.70% overall alignment rate
+3667390 reads; of these:
+
+  3667390 (100.00%) were unpaired; of these:
+
+    3471919 (94.67%) aligned 0 times
+
+    87358 (2.38%) aligned exactly 1 time
+
+    108113 (2.95%) aligned >1 times
+
+5.33% overall alignment rate
 
 If so, then you are ready to find your group members and continue with the group assignment. Please also, but please start with reflecting what these statistics mean and about the overall alignment rate. Hint, would it be natural to have almost 100% of the reads aligned from a metagenome? 
 
@@ -332,54 +337,51 @@ Let's get the jobs in queue, but before you copy paste below command please chan
 sbatch --chdir=/projects/course_3/scratch/**<groupX>**/day1 --array=0-$(($(wc -l < sample.list)-1))        /projects/course_3/data/day1/scripts/trim_dedupe_map_array.sh
 ```
 
+### Monitoring your jobs in SLURM
 
-### Mapping and filtering cheat loop!
+Once you submit a job with `sbatch`, SLURM gives you a `JobID` (e.g. 40202932). You can then use a few commands to check on it:
 
-Lets run a loop deduplicating, mapping and filtering. We will work more in-depth with the filtering tomorrow. 
- 
+1. See your jobs in the queue
 ```
-tmux mapping_filtering
+squeue -u $USER
 ```
-Create a list of all samples
-```
-ll *fq.gz | awk '{print $9}' | cut -f1 -d. > sample.list
-```
-Run all samples through the vsearch, bowtie2 and bam-filter commands.
+This shows all jobs you own, with their JobIDs, names, state (PD = pending, R = running), and time used.
 
+To see just one job:
 ```
-conda activate env2 
-while read -r line 
-do 
-arr=($line)
-sample=${arr[0]}
-vsearch --fastx_uniques $sample.fq.gz --fastqout $sample.vs.fq --minseqlength 30 --strand both
-bowtie2 --threads 5 -k 100 -x ~/course/data/day1/db/aegenomics.db3 -U $sample.vs.fq --no-unal | samtools view -bS - > $sample.bam 2> $sample.bam.log
-filterBAM filter -m 8G -t 5 -n 3 -A 92 -a 95 -N --bam $sample.bam --stats $sample.stats.tsv.gz --stats-filtered $sample.stats-filtered.tsv.gz --bam-filtered $sample.filtered.bam --include-low-detection &> $sample.bam-filter.log
-done < sample.list
+squeue -j <JobID>
+```
+2. See details of a specific job
+```
+scontrol show job <JobID>
 ```
 
-#### Basic tmux Commands
+This prints all information SLURM has about the job: requested resources, working directory, reason if it’s pending, etc.
 
-Start a new tmux session
+3. Check job history (including completed/failed jobs)
 ```
-tmux
+sacct -j <JobID>
 ```
-Start a new session with a specific name:
+This shows the final state (e.g. COMPLETED, FAILED, CANCELLED), the exit code, and runtime.
+
+To see all your jobs today:
 ```
-tmux new -s <session-name>
-```
-List tmux sessions
-```
-tmux ls
-```
-Attach to an existing session
-```
-tmux attach -t <session-name>
-```
-Detach from a session
-Inside tmux, press:
-```
-Ctrl + b, d
+sacct -u $USER --starttime=00:00
 ```
 
+4. Check log files
 
+Remember that your batch script writes output (stdout) and error (stderr) into the log files defined by:
+```
+#SBATCH -o logs/myjob_%A_%a.out
+#SBATCH -e logs/myjob_%A_%a.err
+```
+
+So you can read them with:
+```
+ls -lh logs/
+tail -n 20 logs/myjob_<JobID>_<TaskID>.out
+less logs/myjob_<JobID>_<TaskID>.err
+```
+
+Now slurm will distribute the jobs, queue them and execute them once their turn and ressources are available. 
