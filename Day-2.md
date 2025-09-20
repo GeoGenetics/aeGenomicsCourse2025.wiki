@@ -1,4 +1,4 @@
-### Taxonomic classification and profiling
+## Read and Alignment Filtering 
 
 Let's go to the day1 folder, and double check that all files needed have been generated and no errors or like has happened.
 ```
@@ -82,7 +82,7 @@ Lets, download the stats.tsv.gz file and explore this in R on your local machine
 
 
 
-### ngsDMG or metaDMG
+### Taxonomic classification and profiling - ngsDMG or metaDMG
 
 Once done with the bam-filter, lets run metaDMG (ngsDMG) before we dig into the results of the bam-filter output.
 So we run a loop over all files, that takes the files through first the lca algorithm, then fitting the damage using dfit and the merging the two output (aggregate) thus we end up with a taxa, with number of reads uniquely classified and the connected statistics such as, damage, gc, readlength etc. More on this later, we set this running so it can finish in the background while we take a look at the bam-filter stats file.
