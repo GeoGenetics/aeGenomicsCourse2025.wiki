@@ -329,9 +329,16 @@ Now with the knowledge you have obtained in today's exercises please pair up in 
 
 If you are comfortable with it you are welcome to make a loop that trims, deduplicates and maps all reads in all samples. But you can also find a bash script that will do the job `/projects/course_3/data/day1/scripts/`. 
 
-Let's get the jobs in queue, but before you copy paste below command please change the path to point it at you folder with the link to your fastq's
+Let's get the jobs in queue, but before you copy paste below command please change the group folder path to point it at you folder with the link to your fastq's
+
+First we make a list of the sample names excluding extensions
+
 ```
-sbatch --chdir=/projects/course_3/scratch/**<groupX>**/day1 --array=0-$(($(wc -l < sample.list)-1)) /projects/course_3/data/day1/scripts/trim_dedupe_map_array.sh
+ll PRI-TJPGK-CATN-*fq.gz | awk '{print $9}' | cut -f1 -d. | uniq > sample.list
+```
+Next we set the bash script running. 
+```
+sbatch --chdir=/projects/course_3/scratch/<groupX>/day1 --array=0-$(($(wc -l < sample.list)-1)) /projects/course_3/data/day1/scripts/trim_dedupe_map_array.sh
 ```
 
 ### Monitoring your jobs in SLURM
