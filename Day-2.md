@@ -48,6 +48,7 @@ srun -A teaching --reservation=aeGenomics2025 --cpus-per-task=5 --mem=50G --time
 
 ```
 
+Here is a breakdown of the options set for 'filterBAM':
 `-A 92`
 Alignment identity threshold (upper bound) – maximum allowed mismatch %. Reads aligning “too well” (≥92%?) or belonging to artifacts can be flagged.
 
@@ -147,10 +148,10 @@ We can now parse all our alignments for each read to a taxonomic classifier in t
 
 ### ngsLCA a naive least common ancestor algorithm
 
-The ngsLCA (next generation sequence Lowest Common Ancestor algorithm) toolkit includes two modules, ngsLCA main program and ngsLCA R package. The ngsLCA main program provides a fast and flexible taxonomic classification of DNA reads aligned to reference databases containing multiple organisms. The classification builds upon the NCBI taxonomy and performs a naïve lowest common ancestor assignment for reads with multiple alignments against different references. The command line tool outputs a text file in "lca" format. Normally we would download the NCBI taxonomy dump files simultaneously with the databases e.g. RefSeq https://www.ncbi.nlm.nih.gov/refseq/ and nt to ensure overlap between versions. You can explore this after the course through guide https://github.com/miwipe/ngsLCA. In this tutorial we will use a subset of this database combined with a subset of microbial genomes from GTDB https://gtdb.ecogenomic.org/ that has been made compatible with the ncbi taxonomy. It is possible to use a set of custom reference genomes, but one needs to ensure that the accession number in the fasta header of the reference is linking to a taxid and so forth. and that all confines to the NCBI taxonomy format.
+The ngsLCA (next generation sequence Lowest Common Ancestor algorithm) toolkit includes two modules, ngsLCA main program and ngsLCA R package. The ngsLCA main program provides a fast and flexible taxonomic classification of DNA reads aligned to reference databases containing multiple organisms. The classification builds upon the NCBI taxonomy and performs a naïve lowest common ancestor assignment for reads with multiple alignments against different references. The command line tool outputs a text file in "lca" format. Normally we would download the NCBI taxonomy dump files simultaneously with the databases e.g. RefSeq https://www.ncbi.nlm.nih.gov/refseq/, NCBI genomes and nt to ensure overlap between versions. You can explore this after the course through guide https://github.com/miwipe/ngsLCA. In this tutorial we will use a subset of this database combined with a subset of microbial genomes from GTDB https://gtdb.ecogenomic.org/ that has been made compatible with the ncbi taxonomy. It is possible to use a set of custom reference genomes, but one needs to ensure that the accession number in the fasta header of the reference is linking to a taxid and so forth. and that all confines to the NCBI taxonomy format.
 
 ```
-conda activate env2
+module load ngslca
 ```
 
 Now let's call on ngsLCA
@@ -159,24 +160,23 @@ ngsLCA
 ```
 this should results in ngsLCA print the version number and the command with options. Like:
 
--> ngslca version: 0.9 (htslib: 1.17) build(May 18 2023 23:42:00)
--> ./ngsLCA -names -nodes -acc2tax [-editdist[min/max] -simscore[low/high] -minmapq -discard] -bam
+	-> ngslca version: 0.9 (htslib: 1.22.1) build(Dec 15 2024 08:12:14)
+	-> ./ngsLCA -names -nodes -acc2tax [-editdist[min/max] -simscore[low/high] -minmapq -discard] -bam 
 
-OBS., Please note that the similarity can be set as an edit distance [-editdist[min/max]], i.e., number of mismatches between the read to reference genome, or as a similarity distance [-simscore[low/high]], i.e., percentage of mismatches between the read to reference genome. Edit distance can be a number between 0-10, while the similarity score is a number between 0-1.
+OBS. Please note that the similarity can be set as an edit distance [-editdist[min/max]], i.e., number of mismatches between the read to reference genome, or as a similarity distance (average nucleotide identity - ANI) [-simscore[low/high]], i.e., percentage of mismatches between the read to reference genome. Edit distance can be a number between 0-10, while the similarity score is a number between 0-1. We have seen this ANI before, as a mean for filtering and as an example of how it is calculated from the bam. 
 
 Please discuss in your group what could be a good set of options and note down why you have chosen these. Hint: the mapping quality of the
 
 The ngsLCA algorithm has been implemented and is now continued inside another program we call metaDMG, so lets go to the environment 
 
 ```
-conda activate metaDMG
-metaDMG-cpp lca
+srun -A teaching --reservation=aeGenomics2025 --cpus-per-task=1 --mem=1G --time=00:05:00 /projects/course_3/data/ngsDMG/metaDMG-cpp/metaDMG-cpp lca
 ```
 
 Now this should print near to identical command options as the ngsLCA command. If this works let's set metaDMG lca to run. 
 
 ```
-metaDMG-cpp lca -bam PRI-TJPGK-CATN-26-28.filtered.bam -names ~/course/data/shared/mapping/taxonomy/names.dmp -nodes ~/course/data/shared/mapping/taxonomy/nodes.dmp -acc2tax ~/course/data/shared/mapping/taxonomy/acc2taxid.map.gz -weighttype 1 -fix_ncbi 0 -out PRI-TJPGK-CATN-96-98
+srun -A teaching --reservation=aeGenomics2025 --cpus-per-task=1 --mem=1G --time=00:05:00 /projects/course_3/data/ngsDMG/metaDMG-cpp/metaDMG-cpp lca -bam PRI-TJPGK-CATN-26-28.filtered.bam -names /projects/course_3/data/day1/taxonomy/names.dmp -nodes /projects/course_3/data/day1/taxonomy/nodes.dmp -acc2tax /projects/course_3/data/day1/taxonomy/acc2taxid.map.gz -weighttype 1 -fix_ncbi 0 -out PRI-TJPGK-CATN-26-28.filtered
 ```
 
 Now make a list sorted by time and reversed to print the list of latest files created in the bottom. 
@@ -292,6 +292,12 @@ do
 done
 
 ```
+
+Lets again make a list of the samples we need to loop over.
+
+```
+ll PRI-TJPGK-CATN-*bam | awk '{print $9}' | cut -f1 -d. | uniq  > sample.list
+````
 
 # metaDMG
 lets make a merged output we can play with in R, OBS, remember to edit the header in the course_data.tsv file.
