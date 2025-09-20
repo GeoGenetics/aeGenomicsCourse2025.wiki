@@ -44,7 +44,7 @@ cd /projects/course_3/scratch/<KU-ID>/day2/           # and place ourselves in i
 ln -s /projects/course_3/scratch/<KU-ID>/day1/*bam .  # Then we make symbolic links to the bam files in the day1 folder
 
 module load filterbam samtools         # Load the modules and execute a text command to see if we done good?
-srun -A teaching --reservation=aeGenomics2025 --cpus-per-task=5 --mem=50G --time=00:30:00 filterBAM filter --bam PRI-TJPGK-CATN-26-28.bam -N -A 92 -a 95 -n 50 -b 0.5 -B 0.01 -e 0.6 -t 5 --sort-by-name --sort-memory 8G --include-low-detection --stats PRI-TJPGK-CATN-26-28.stats.tsv.gz --stats-filtered PRI-TJPGK-CATN-26-28.stats-filtered.tsv.gz --bam-filtered PRI-TJPGK-CATN-26-28.filtered.bam
+srun -A teaching --reservation=aeGenomics2025 --cpus-per-task=5 --mem=50G --time=00:30:00 filterBAM filter --bam PRI-TJPGK-CATN-26-28.bam -N -A 92 -a 95 -n 50 -b 0.5 -B 0.01 -e 0.6 -t 5 --sort-by-name --sort-memory 8G --include-low-detection --stats PRI-TJPGK-CATN-26-28.1.stats.tsv.gz --stats-filtered PRI-TJPGK-CATN-26-28.stats-filtered.tsv.gz --bam-filtered PRI-TJPGK-CATN-26-28.filtered.bam
 
 ```
 
@@ -78,39 +78,26 @@ A key requirement for ngsLCA/metaDMG is that the bamfiles are sorted by readID. 
 Lets, download the stats.tsv.gz file and explore this in R on your local machine. 
 
 
+### Taxonomic classification/profiling and DNA damage estimation - metaDMG
+
+Once done with the bam-filter for the single sample, lets run metaDMG before we dig into the specifics of the bam-filter output.
+So let's run a loop over all files, that takes the files through, `filterBAM`, the lca algorithm, then fitting the damage using dfit and the merging the two output (aggregate) thus we end up with a taxa, with number of reads uniquely classified and the connected statistics such as, damage, gc, readlength etc. More on this later, we set this running so it can finish in the background while we take a look at the bam-filter stats file.
 
 
-
-
-
-### Taxonomic classification and profiling - ngsDMG or metaDMG
-
-Once done with the bam-filter, lets run metaDMG (ngsDMG) before we dig into the results of the bam-filter output.
-So we run a loop over all files, that takes the files through first the lca algorithm, then fitting the damage using dfit and the merging the two output (aggregate) thus we end up with a taxa, with number of reads uniquely classified and the connected statistics such as, damage, gc, readlength etc. More on this later, we set this running so it can finish in the background while we take a look at the bam-filter stats file.
-
-First attach to the screen from yesterday, or alternatively make a new (see day1). 
+We first make a variable with the number of jobs we would like to run
 ```
-tmux --attach
-```
-Run the metaDMG-cpp commands
-```
-conda activate metaDMG
-
-while read -r line 
-do 
-arr=($line)
-sample=${arr[0]}
-metaDMG-cpp lca --names ~/course/data/day4/taxonomy/names.dmp --nodes ~/course/data/day4/taxonomy/nodes.dmp --acc2tax ~/course/data/day1/taxonomy/acc2taxid.map2.gz --sim_score_low 0.95 --sim_score_high 1.0 --how_many 30 --weight_type 1 --fix_ncbi 0 --threads 4 --bam $sample.filtered.bam --out_prefix $sample.filtered
-metaDMG-cpp dfit {}.filtered.bdamage.gz --threads 4 --names ~/course/data/day4/taxonomy/names.dmp --showfits 2 --nopt 10 --nbootstrap 20 --doboot 1 --seed 1234 --lib ds --out $sample
-metaDMG-cpp aggregate $sample.filtered.bdamage.gz --nodes ~/course/data/day4/taxonomy/nodes.dmp --names ~/course/data/day4/taxonomy/names.dmp --lcastat $sample.filtered.stat.gz --dfit $sample.dfit.gz
-done < sample.list
+# N = number of lines (samples)
+N=$(wc -l < samples.txt)
 ```
 
-Detach from a session
-Inside tmux, press:
+And then er set the number of jobs (arrays) in the sbatch command and execture  
 ```
-Ctrl + b, d
+sbatch --array=0-$((N-1)) /projects/course_3/data/day2/scripts/filter_damage_array.sh samples.list
+
 ```
+
+Now **patience**, the jobs will now run for some time, and we can have an in detailed look at the `filterBAM` results from the single file `PRI-TJPGK-CATN-26-28.1.stats.tsv.gz`. 
+
 
 
 
