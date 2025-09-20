@@ -50,36 +50,40 @@ cd /projects/course_3/scratch/<KU-ID>/day2/           # and place ourselves in i
 ln -s /projects/course_3/scratch/<KU-ID>/day1/*bam .  # Then we make symbolic links to the bam files in the day1 folder
 
 module load filterbam samtools metadmg ngslca         # Load the modules and execute a text command to see if we done good?
-srun -A teaching --reservation=aeGenomics2025 --cpus-per-task=5 --mem=50G --time=00:30:00 srun -A teaching --reservation=aeGenomics2025 --cpus-per-task=5 --mem=50G --time=00:30:00 filterBAM filter --bam PRI-TJPGK-CATN-26-28.bam -N -A 92 -a 95 -n 50 -b 0.5 -B 0.01 -e 0.6 -t 5 --sort-memory 8G --include-low-detection --stats PRI-TJPGK-CATN-26-28.stats.tsv.gz --stats-filtered PRI-TJPGK-CATN-26-28.stats-filtered.tsv.gz --bam-filtered PRI-TJPGK-CATN-26-28.filtered.bam
+srun -A teaching --reservation=aeGenomics2025 --cpus-per-task=5 --mem=50G --time=00:30:00 filterBAM filter --bam PRI-TJPGK-CATN-26-28.bam -N -A 92 -a 95 -n 50 -b 0.5 -B 0.01 -e 0.6 -t 5 --sort-by-name --sort-memory 8G --include-low-detection --stats PRI-TJPGK-CATN-26-28.stats.tsv.gz --stats-filtered PRI-TJPGK-CATN-26-28.stats-filtered.tsv.gz --bam-filtered PRI-TJPGK-CATN-26-28.filtered.bam
 
 ```
 
-
--A 92
+`-A 92`
 Alignment identity threshold (upper bound) – maximum allowed mismatch %. Reads aligning “too well” (≥92%?) or belonging to artifacts can be flagged.
 
--a 95
+`-a 95`
 Alignment identity threshold (lower bound) – minimum % identity a read must have to pass. This defines the acceptable range of alignment accuracy.
 
--n 50
+`-n 50`
 Minimum number of reads per transcript (or feature). Features with fewer than 100 supporting reads may be excluded.
 
--b 0.75
+`-b 0.75`
 Breadth of coverage – requires that at least 75% of the transcript length is covered by reads.
 
--B 0.01
+`-B 0.01`
 Background cutoff – removes features supported at ≤1% relative abundance (helps eliminate noise/contamination).
 
--e 0.6
+`-e 0.6`
 Evenness of coverage – requires coverage not to be too uneven (≥0.6 means more uniform coverage).
 
---include-low-detection
+`--include-low-detection`
 Don’t discard “low detection” features outright; still include them in stats (good for QC).
 
+`--sort-by-name`
+A key requirement for ngsLCA/metaDMG is that the bamfiles are sorted by readID. This can either be done by filterBAM, or it can be done using `samtools sort -n`.
 
-```
-unicorn tidstats -b /projects/caeg/scratch/aeGenomicsCourse2025/day1/2025test/PRI-TJPGK-CATN-26-28.sort.bam -a /projects/caeg/scratch/aeGenomicsCourse2025/day1/taxonomy/acc2taxid.map2.gz -n /projects/caeg/scratch/aeGenomicsCourse2025/day1/taxonomy/names.dmp -d /projects/caeg/scratch/aeGenomicsCourse2025/day1/taxonomy/nodes.dmp > stats.txt
-```
+`FilterBAM` outputs three files in this case, `PRI-TJPGK-CATN-26-28.stats.tsv.gz`, `PRI-TJPGK-CATN-26-28.stats-filtered.tsv.gz` and `PRI-TJPGK-CATN-26-28.filtered.bam`. The first one contain statistics for all reads and all alignments from the unfiltered bam, the filtered files contain only data from the reads their alignments which confined to the criterias set. Personally, I would always take a deep look in the *.stats.tsv.gz file, plot the key filtering values, and explore the consequences of the filters set on each different dataset. 
+
+Lets, download the stats.tsv.gz file and explore this in R on your local machine. 
+
+
+
 
 
 
