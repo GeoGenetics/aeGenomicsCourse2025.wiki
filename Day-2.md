@@ -44,9 +44,10 @@ cd /projects/course_3/scratch/<KU-ID>/day2/           # and place ourselves in i
 ln -s /projects/course_3/scratch/<KU-ID>/day1/*bam .  # Then we make symbolic links to the bam files in the day1 folder
 
 module load filterbam samtools         # Load the modules and execute a text command to see if we done good?
-srun -A teaching --reservation=aeGenomics2025 --cpus-per-task=5 --mem=50G --time=00:30:00 filterBAM filter --bam PRI-TJPGK-CATN-26-28.bam -N -A 92 -a 95 -n 50 -b 0.5 -B 0.01 -e 0.6 -t 5 --sort-by-name --sort-memory 8G --include-low-detection --stats PRI-TJPGK-CATN-26-28.1.stats.tsv.gz --stats-filtered PRI-TJPGK-CATN-26-28.stats-filtered.tsv.gz --bam-filtered PRI-TJPGK-CATN-26-28.filtered.bam
+srun -A teaching --reservation=aeGenomics2025 --cpus-per-task=5 --mem=80G --time=00:30:00 filterBAM filter --bam PRI-TJPGK-CATN-26-28.bam -N -A 92 -a 95 -n 50 -b 0.5 -B 0.01 -e 0.6 -t 5 --sort-by-name --sort-memory 8G --include-low-detection --stats PRI-TJPGK-CATN-26-28.stats.1.tsv.gz --stats-filtered PRI-TJPGK-CATN-26-28.stats-filtered.tsv.gz --bam-filtered PRI-TJPGK-CATN-26-28.filtered.bam
 
 ```
+
 
 Here is a breakdown of the options set for 'filterBAM':
 `-A 92`
@@ -75,33 +76,51 @@ A key requirement for ngsLCA/metaDMG is that the bamfiles are sorted by readID. 
 
 `FilterBAM` outputs three files in this case, `PRI-TJPGK-CATN-26-28.stats.tsv.gz`, `PRI-TJPGK-CATN-26-28.stats-filtered.tsv.gz` and `PRI-TJPGK-CATN-26-28.filtered.bam`. The first one contain statistics for all reads and all alignments from the unfiltered bam, the filtered files contain only data from the reads their alignments which confined to the criterias set. Personally, I would always take a deep look in the *.stats.tsv.gz file, plot the key filtering values, and explore the consequences of the filters set on each different dataset. 
 
+FilterBAM is fairly memory hungry how did your memory setting fit the actual usages?
+
+```
+sacct -u <KUID> -o JobID,JobName,ReqMem,MaxRSS%15 | awk 'NR==1 {print $0, "MaxRSS(GB)"; next} \
+     {val=$4; if(val ~ /K/) val=val/1048576; \
+      else if(val ~ /M/) val=val/1024; \
+      else if(val ~ /G/) val=val; \
+      else val=0; \
+      print $1,$2,$3,$4,val "G"}' | less -S
+```
+When running slurm jobs, you should always make sure that you do not ask for more than you need that is good slurm behaviour.
+
 Lets, download the stats.tsv.gz file and explore this in R on your local machine. 
 
 
-### Taxonomic classification/profiling and DNA damage estimation - metaDMG
+### Taxonomic classification/profiling and DNA damage estimation - ngsLCA and metaDMG
 
 Once done with the bam-filter for the single sample, lets run metaDMG before we dig into the specifics of the bam-filter output.
 So let's run a loop over all files, that takes the files through, `filterBAM`, the lca algorithm, then fitting the damage using dfit and the merging the two output (aggregate) thus we end up with a taxa, with number of reads uniquely classified and the connected statistics such as, damage, gc, readlength etc. More on this later, we set this running so it can finish in the background while we take a look at the bam-filter stats file.
 
 
-We first make a variable with the number of jobs we would like to run
+We first make a variable with the number of jobs we would like to run, using the sample.list here
 ```
-# N = number of lines (samples)
-N=$(wc -l < samples.txt)
-```
-
-And then er set the number of jobs (arrays) in the sbatch command and execture  
-```
-sbatch --array=0-$((N-1)) /projects/course_3/data/day2/scripts/filter_damage_array.sh samples.list
-
+N=$(wc -l < sample.list)
 ```
 
-Now **patience**, the jobs will now run for some time, and we can have an in detailed look at the `filterBAM` results from the single file `PRI-TJPGK-CATN-26-28.1.stats.tsv.gz`. 
+And then er set the number of jobs (arrays) in the sbatch command and execute  
+```
+sbatch --array=0-$((N-1)) /projects/course_3/data/day2/scripts/filter_damage_array.sh sample.list
+
+```
 
 
 
+Now **patience**, all jobs will now run for some time (You can always check them using your `sacct -u <KUID>` command), and in the meantime we can have an in detailed look at the `filterBAM` results from the single file `PRI-TJPGK-CATN-26-28.stats.1.tsv.gz`.
 
-go out of the screen and now we make one table with all results from bam-filter, with only one header
+```
+rsync -av <KUID>@mjolnirgate01fl:/projects/course_3/scratch/<KUID>/day2/PRI-TJPGK-CATN-26-28.stats.1.tsv.gz /path/to/your/Downloads/
+```
+
+You should now open the file in your preferred statistical tool, e.g. R, Rstudio, MatLab, etc. and do some data exploration. Think about ways to illustrate your data, especially the filters on the data you discussed above. That could be ani, n_reads, n_align, breadth, gini .... Maybe you can use gghighligt to show how your filters work on your entire data, or color the data by above and below your thresholds?
+Notice if there are natural breaks and the data, or other features that might guide you in your filtering. Sometimes, I would rerun the filtering base on these statistics. 
+
+
+## filterBAM statistics on all files
 
 ```
 for file in  *.stats.tsv.gz ;  do echo "$file"; zcat "$file" | tail -n +2 | awk -v filename="$file" '{print filename "\t" $0}' >> bam-filter_stats.tmp ;  done
@@ -113,7 +132,7 @@ Lets view the output
 ```
 less -S bam-filter_stats.tsv
 ```
-Using nano or vim or like add a "sample" to the first line before reference, and seperate this with a tab.
+Using nano or vim or like add the string "sample" to the first line before reference, and seperate this with a tab.
 
 Explore key statistics using R, make a few plots of the values that you find interesting/important
 
@@ -213,17 +232,15 @@ zcat PRI-TJPGK-CATN-26-28.filtered.lca.gz | grep 'Metazoa' | cut -f 14 -d: | sor
 that looks like this
 ```
 zcat PRI-TJPGK-CATN-26-28.filtered.lca.gz | grep 'Metazoa' | cut -f 14 -d: | sort | uniq -c
-   6756 "c__Mammalia"
-    119 "f__Elephantidae"
-   2327 "f__Hominidae"
+   6787 "c__Mammalia"
+    125 "f__Elephantidae"
+   2344 "f__Hominidae"
       3 "g__Loxodonta"
       3 "k__Metazoa"
-    906 "l__Opisthokonta"
+    907 "l__Opisthokonta"
     333 "o__Proboscidea"
-    556 "p__Chordata"
+    560 "p__Chordata"
 ```
-
-
 
 What does this tell you? Do you know these taxonomic levels? If not perhaps try and google it? You can also use other resources like [gbif.org](https://www.gbif.org/) to check for plant and animal geographical distributions. 
 
@@ -231,10 +248,10 @@ Now we don't know if all these taxa are ancient or not, just that the reads are 
 
 ## Plotting general statistics on the nature of the data from the lca output in R.
 
-Activate your R environment, OBS! if you want to be able to view the output you should be using the IDE and not the terminal only.
+Activate your R environment, OBS! if you want to be able to view the output directly you can download the lca files.
 
 ```
-conda activate r 
+module load r 
 ```
 First we create and add header to a new file
 ```
