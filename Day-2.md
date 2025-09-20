@@ -43,7 +43,7 @@ cd /projects/course_3/scratch/<KU-ID>/day2/           # and place ourselves in i
 
 ln -s /projects/course_3/scratch/<KU-ID>/day1/*bam .  # Then we make symbolic links to the bam files in the day1 folder
 
-module load filterbam samtools metadmg ngslca         # Load the modules and execute a text command to see if we done good?
+module load filterbam samtools         # Load the modules and execute a text command to see if we done good?
 srun -A teaching --reservation=aeGenomics2025 --cpus-per-task=5 --mem=50G --time=00:30:00 filterBAM filter --bam PRI-TJPGK-CATN-26-28.bam -N -A 92 -a 95 -n 50 -b 0.5 -B 0.01 -e 0.6 -t 5 --sort-by-name --sort-memory 8G --include-low-detection --stats PRI-TJPGK-CATN-26-28.stats.tsv.gz --stats-filtered PRI-TJPGK-CATN-26-28.stats-filtered.tsv.gz --bam-filtered PRI-TJPGK-CATN-26-28.filtered.bam
 
 ```
