@@ -1,15 +1,20 @@
 ### Taxonomic classification and profiling
 
-activate conda environment and go to mapping folder
-```
-conda activate env1
-
-cd ~/course/wdir/mapping
+Let's go to the day1 folder, and double check that all files needed have been generated and no errors or like has happened.
 ```
 
-We can now explore the alignment files with samtools. Remember you can use the view function in explore the bam/sam file. try to specify the -h and -H options. Notice that samtools log commands at the bottom of the -H (print header only) option. Also, explore a bit the bam file format, and see if you can recognize any of the information in there? You can also try out the -c option which counts the number of alignments in your bamfile.
-
+cd /projects/course_3/scratch/<KU-ID>/day1/
 ```
+
+We can now explore the alignment files with samtools. Remember that you can use the view function to inspect the contents of a BAM/SAM file. Try using the -h and -H options — notice how -H (header only) prints just the header, including log information from samtools at the bottom.
+
+It’s also a good idea to explore the BAM file format itself and see if you can recognize any of the information in there. The BAM format is the binary version of the SAM format; you can read more in the official SAM/BAM specification
+.
+
+You can also try out the -c option, which counts the number of alignments in your BAM file.
+```
+load module samtools
+
 samtools view PRI-TJPGK-CATN-26-28.bam | head -40
 
 samtools view PRI-TJPGK-CATN-26-28.bam | head -40 | awk '{print $10}'
@@ -22,14 +27,61 @@ samtools view PRI-TJPGK-CATN-26-28.bam | head -40 | awk '{split($18, a, ":"); if
 
 ```
 
-What does the above commands do? 
+**What does the above commands do?**
 
 
-### Bam-filter - summarizing bam-filter statistics 
+### Introduction to bam-filter and Unicorn
 
-One of the more recent tools that have been developed are bam-filter. As the name indicates it is a tool that is designed to filter bam files based on the different statistics. But before we dig into it, lets have a look at the github repo and familiarize ourselves with its capabilities, especially the BAMfilter filter stats. (OBS the reassign and lca options are still being tested especially for eukaryotic data).
+BAM files are rich in information: not only do they store alignments, but they also contain detailed statistics that can be exploited for downstream analysis. To make working with BAM files easier, tools have been developed to filter, summarize, and extract relevant data.
+
+One of the early tools in this space is [bam-filter](https://github.com/genomewalker/bam-filter). As its name suggests, bam-filter is designed to filter BAM files based on various statistics and criteria. It allows you to remove sequences that fail to meet specific thresholds — for example, reads below a certain length, or alignments with low mapping quality. In addition to filtering, bam-filter provides a stats function, which summarizes the dataset after filtering so you can evaluate the effect of your choices. Some options, such as reassign and lca (lowest common ancestor), are still experimental, especially when applied to eukaryotic data, but the core filtering and statistics modules are stable and widely applicable.
+
+More recently, [Unicorn](https://github.com/GeoGenetics/unicorn) was introduced as a “twin brother” to bam-filter. It builds on the same foundations but provides a more comprehensive and streamlined framework. Unicorn not only retains the filtering capabilities of bam-filter but also integrates additional features for summarizing, analyzing, and visualizing BAM data, especially in the context of metagenomics and ancient DNA. By doing so, it aims to reduce the fragmentation of workflows and offer a single, flexible tool that can handle many of the common processing steps researchers need.
+
+Before we explore Unicorn in practice, it’s a good idea to familiarize yourself with both repositories. Start by browsing through the README and documentation pages for [bam-filter](https://github.com/genomewalker/bam-filter) and [Unicorn](https://github.com/GeoGenetics/unicorn). Pay particular attention to the filter stats functionality, as this will be important for interpreting your results.
 
 Please discuss in your group; (i) what options were flagged in the command above? Try and identify options that could be useful to set for obtaining a bam file with reads to references that have higher likelihood of being true? 
+
+
+```
+mkdir /projects/course_3/scratch/<KU-ID>/day2/        # Let's make a new directory for the day2
+cd /projects/course_3/scratch/<KU-ID>/day2/           # and place ourselves in it
+
+ln -s /projects/course_3/scratch/<KU-ID>/day1/*bam .  # Then we make symbolic links to the bam files in the day1 folder
+
+module load filterbam samtools metadmg ngslca         # Load the modules and execute a text command to see if we done good?
+srun -A teaching --reservation=aeGenomics2025 --cpus-per-task=5 --mem=50G --time=00:30:00 srun -A teaching --reservation=aeGenomics2025 --cpus-per-task=5 --mem=50G --time=00:30:00 filterBAM filter --bam PRI-TJPGK-CATN-26-28.bam -N -A 92 -a 95 -n 50 -b 0.5 -B 0.01 -e 0.6 -t 5 --sort-memory 8G --include-low-detection --stats PRI-TJPGK-CATN-26-28.stats.tsv.gz --stats-filtered PRI-TJPGK-CATN-26-28.stats-filtered.tsv.gz --bam-filtered PRI-TJPGK-CATN-26-28.filtered.bam
+
+```
+
+
+-A 92
+Alignment identity threshold (upper bound) – maximum allowed mismatch %. Reads aligning “too well” (≥92%?) or belonging to artifacts can be flagged.
+
+-a 95
+Alignment identity threshold (lower bound) – minimum % identity a read must have to pass. This defines the acceptable range of alignment accuracy.
+
+-n 50
+Minimum number of reads per transcript (or feature). Features with fewer than 100 supporting reads may be excluded.
+
+-b 0.75
+Breadth of coverage – requires that at least 75% of the transcript length is covered by reads.
+
+-B 0.01
+Background cutoff – removes features supported at ≤1% relative abundance (helps eliminate noise/contamination).
+
+-e 0.6
+Evenness of coverage – requires coverage not to be too uneven (≥0.6 means more uniform coverage).
+
+--include-low-detection
+Don’t discard “low detection” features outright; still include them in stats (good for QC).
+
+
+```
+unicorn tidstats -b /projects/caeg/scratch/aeGenomicsCourse2025/day1/2025test/PRI-TJPGK-CATN-26-28.sort.bam -a /projects/caeg/scratch/aeGenomicsCourse2025/day1/taxonomy/acc2taxid.map2.gz -n /projects/caeg/scratch/aeGenomicsCourse2025/day1/taxonomy/names.dmp -d /projects/caeg/scratch/aeGenomicsCourse2025/day1/taxonomy/nodes.dmp > stats.txt
+```
+
+
 
 
 ### ngsDMG or metaDMG
