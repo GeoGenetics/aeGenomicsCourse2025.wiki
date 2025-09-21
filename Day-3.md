@@ -245,13 +245,11 @@ Do you see any differences between the four plots? Why might there be these diff
 
 ## euka - a tetrapodic and arthropodic taxa detection from modern and ancient environmental DNA using pangenomic reference graphs
 To run euka, we first need to check on the graph database. Everything you need should be in ``` ls /projects/course_3/data/euka_dir ```. Have a look! 
-euka is preinstalled on Mjolnir. We can load it with: 
-``` module load vgan/3.1.0```
-IMPORTANT: This line should be included in all your slurm scripts that you run. 
-The next thing, we need to consider is to point euka to the correct database files. We do this with ```--euka_dir``` option, which takes the path to the directory containing our graph database (```projects/course_3/data/euka_dir ```). 
+
+The next thing we need to consider is to point euka to the correct database files. We do this with ```--euka_dir``` option, which takes the path to the directory containing our graph database (```projects/course_3/data/euka_dir ```). 
 Then we need to define our input file. euka only takes FastQ files as input, they have to be trimmed and merged. We read in the FastQ input with ```-fq1``` followed by the path to your FastQ file. 
 ```-o``` is your chosen output prefix, and ```--outFrag``` produces a list of all read names per taxon (we need this for later). You can always check out all available command options for euka with the following command:
-```vgan euka```
+```/projects/course_3/data/vgan  euka```
 Let’s write a slurm script to run euka: 
 ``` 
 #!/bin/bash
@@ -262,8 +260,8 @@ Let’s write a slurm script to run euka:
 #SBATCH --mem=60G
 #SBATCH --time=02:00:00
 #SBATCH --job-name=run_euka
-module load vgan/3.1.0
-vgan euka -fq1 /path/tp/your/fastq.fq.gz --euka_dir /projects/course_3/data/euka_dir -o [output prefix] --outFrag -t 20 
+
+/projects/course_3/data/vgan euka -fq1 /path/tp/your/fastq.fq.gz --euka_dir /projects/course_3/data/euka_dir -o [output prefix] --outFrag -t 20 
 ```
 
 You can add more than one run of euka to your slurm script. For example, you can run all FastQ files after one another in the same script. Using a loop or just writing out all the commands. Just remember to use different output prefixes; otherwise, you will overwrite your own results. 
@@ -313,8 +311,8 @@ Let’s write a slurm script to run soibean:
 #SBATCH --mem=5G
 #SBATCH --time=10:00:00
 #SBATCH --job-name=run_soibean
-module load vgan/3.1.0
-vgan soibean -fq1 path/to/your/taxon/input/fastq --soibean_dir /projects/course_3/data/soibean_dir --tree_dir /projects/course_3/data/soibean_dir/tree_dir --dbprefix [taxon name] -o [output prefix] -t 30 --iter 100--burnin 20 -k 2 --chains 1 -M [taxon name].rec
+
+/projects/course_3/data/vgan soibean -fq1 path/to/your/taxon/input/fastq --soibean_dir /projects/course_3/data/soibean_dir --tree_dir /projects/course_3/data/soibean_dir/tree_dir --dbprefix [taxon name] -o [output prefix] -t 30 --iter 100 --burnin 20 -k 2 --chains 1 -M [taxon name].rec
 ```
 
 Please know the MCMC used in soibean does a lot of calculations and is therefore quite slow, especially with larger input fastqs. To save some time, we will limit the number of iterations the MCMC runs, but that will cause a higher level of uncertainty in the prediction and likely cause the MCMC statistics to be less optimal. It will still have to run overnight. 
@@ -359,8 +357,7 @@ In this example the path name is ``` NC_003426.1_Ursus_americanus_mitochondrion_
 #SBATCH --mem=5G
 #SBATCH --time=01:00:00
 #SBATCH --job-name=run_keelime
-module load vgan/3.1.0
-vgan keelime -fq1 path/to/your/taxon/input/fastq --keelime_dir /projects/course_3/data/soibean_dir --dbprefix [taxon name] -o [output prefix] -t 5 -p [NC_003426.1_Ursus_americanus_mitochondrion__complete_genome] -M [taxon name].rec
+/projects/course_3/data/vgan keelime -fq1 path/to/your/taxon/input/fastq --keelime_dir /projects/course_3/data/soibean_dir --dbprefix [taxon name] -o [output prefix] -t 5 -p [NC_003426.1_Ursus_americanus_mitochondrion__complete_genome] -M [taxon name].rec
 ```
 You will see four different output files. We have the _Contig.fa.gz, which contains the unconnected contigs that the de novo assembly part collected, and the _Consenus.fa.gz file, which has the completed mitochondrial genome assembly. The other two files are information about each assembled base – the number of reads that supported the position, as well as the estimated likelihood for that. We continue with the Consensus.fa.gz file. 
 Let’s put it back with the rest of the reference sequences and build a phylogenetic tree: 
