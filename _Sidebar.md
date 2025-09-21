@@ -6,7 +6,7 @@
   - [Typical Workflow](Day-0#typical-workflow)
   - [Quick Reference](Day-0#quick-reference)
 - [Day 1](Day-1)
-  - [Small exercise 1 and 2](Day-1#the-command-line-and-the-data)
+  - [Command line and data](Day-1#the-command-line-and-the-data)
   - [Holi step-by-step](Day-1#competitive-mapping-quality-controlled-reads-the-holi-pipeline-setp-by-step)
   - [Group assignment](Day-1#group-assignment)
 - [Day 2](Day-2)
