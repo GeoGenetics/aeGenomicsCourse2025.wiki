@@ -12,7 +12,7 @@ Simply click on the respective day to access its content:
   - [Quick Reference](Day-0#quick-reference)
 - [Day 1](Day-1)
   - [Command Line and Data](Day-1#the-command-line-and-the-data)
-  - [Exercise 8](Day-1#exercise-8)
+  - [Holi step-by-step](Day-1#competitive-mapping-quality-controlled-reads-the-holi-pipeline-setp-by-step)
   - [Group assignment](Day-1#group-assignment)
 - [Day 2](Day-2)
   - [Taxonomic classification](Day-2#Taxonomic-classification-or-profiling)
