@@ -1,188 +1,113 @@
-# Small data exercise 
-Exercise 1 and 2 are found in slides.
+# The command line, and the data 
 
-The main conclusion from day one exercise is the large group exercise at the bottom of this page (starting at Exercise 8). This, however, takes too long to run in a classroom setting. Therefore, all exercises prior to the group exercise are based on two very small (simulated) test files that mimic the characteristics of modern and ancient DNA.
+You will find all data in:
 
-Solution or example commands can be found here:
-https://docs.google.com/document/d/1OcXQVS-ZC_86BIoVgEWlEC0Tgnwu1gW7kKrADj7Y2Mo/edit?usp=sharing
+```/projects/course_3/data/day1```
 
-The sequencing files you will need to map are single-end NGS data two different pathogens.
+So first order of business is to get to that location.
 
-In this part you are given two compressed FASTQ files in the directory course/data/day1
+```cd /projects/course_3/data/day1```
 
-One of these files is ancient, and one is modern. They are both reads from the pathogen <i>Pseudomonas aeruginosa</i> (reference genome fasta: paeruginosa.fasta.gz)
+Here you can only read the data. Go ahead, try to create a directory:
 
-~~~bash
-inspector.fastq.gz
-barnaby.fastq.gz 
-~~~
+```mkdir some_dir_name```
 
-The goal is to ascertain which of the files (Inspector or Barnaby) belongs to the modern or ancient sample. For this exercise, you can look at the computer exercises from part1 and part2 for inspirations 
+So you can copy this data to your own folder under 
 
-## Exercise 3:
+```/projects/course_3/people/<ku_id>```
 
-1. Find the data folder and copy it to your directory
+Or you can also move it to your scratch space:
+
+```/projects/course_3/scratch/<your_folder>``` 
+
+The main objective of these exercises is to familiarize yourself with the command line and common bioinformatic file formats at the same time. 
+
+## Exercises:
+
+1. Within slurm, never run analysis from a log in node unless you want to make some IT person ver angry
  ```bash
- cp -r ~/course/data/day1/* .
+ srun -A teaching --reservation=aeGenomics2025 --cpus-per-task=4 --mem=8G --time=02:00:00 --pty bash
  ```
+Remember, resources are finite, even compute ones. Soon you'll learn the art of only asking for what you need.
 
-2. What is in the folder?
+2. Go to the course location and browse around
 ```bash
-ls ~/course/data/day1/* .
+cd /projects/course_3
 ```
+Everything you will need for today is located in ```day1```
 
-3. What are the sizes of the files in the folder?
+3. Better get the software that will be needed loaded
 ```bash
-du -sk ~/course/data/day1/*
+module load samtools
+module load bowtie2
+module load enhjoerning
+module load seqtk
+seqtk
+bowtie2
+samtools
+unicorn
 ```
+You've got lots and lots of manuals to read :)
 
-4. Validate that you have copied the data to your folder
-
-```bash
-pwd
-ls -l
-```
-
-## Exercise 4:
-
-Note that for the following exercises the commands are examples, you will need to change the file names to suit your FASTQs, and run each command twice (one for each file). 
-
-1. Figure out how many lines and how many reads the FASTQ files contain
-```bash
-zcat file.fastq.gz | wc -l
-```
+4. Get yourself some juicy data
 
 ```bash
-zcat file.fastq.gz | awk '{s++}END{print s/4}'
+cd /projects/course_3/people/<ku_id>
+cp /maps/projects/course_3/data/day1/db/aegenomics.db3.fasta .
+# or
+cd /projects/course_3/scratch
+mkdir <some_dir_name>
+cd <some_dir_name>
+cp /maps/projects/course_3/data/day1/db/aegenomics.db3.fasta .
 ```
+
+5. Try also copying one of the fastq files. Check the ```fastq``` folder.
+
+6. How many sequences and bases in one of those fastq files?
+
+## Let's see some bio-info formats in action!!: 
+
+7. Let's check a fasta first
+
+```bash
+cd /projects/course_3/data/day1/db
+less -S aegenomics.db3.fasta #Navigate the file with un/down arrows. Exit the less command with q
+```
+
+8. Now let's look as a fastq
+```bash
+cd ../fastq
+zcat PRI-TJPGK-CATN-26-28.fq.gz | less -S
+```
+fastq files tend to be very large. Almost always they are stored in a compressed format. Always compress your fastq's
+
+9. For any given fastA|Q file we often want to know how many sequences are present in the file
+
+```bash
+cd ../db
+seqtk size aegenomics.db3.fasta
+```
+
+10. How does one of the fastq's look like?
+
+## How do Sequence AlignMent files look? 
  
-2. Perform, using fastp, adapter trimming on the provided sample sequence files. Make sure to discard reads under 30 bp (-l parameter).
+11. Have a look at a bam file (binary Sequence AlignMent)
 ```bash
-fastp -i file.fastq.gz -o file.trimmed.fastq -l 30
+cd ../results
+samtools view PRI-TJPGK-CATN-160-162.aegenomics.db3.bam | less -S
 ```
 
-3. What are the output files?
+12. Include the header as well
 ```bash
-ls . 
-``` 
+samtools view -h PRI-TJPGK-CATN-160-162.aegenomics.db3.bam | less -S
+```  
 
-4. How many reads do the trimmed files contain?
-```bash
-cat file.trimmed.fastq|awk '{s++}END{print s/4}'
-```
-
-5. What adapter sequences were detected? (look at the fastp output)
-
-6. How many reads did not pass the filter, and why? (fastp output)
-
-7. What is the average read length of the trimmed files?
-```bash
-cat file.trimmed.fastq | awk 'NR%4==2{sum+=length($0)}END{print sum/(NR/4)}'
-``` 
-
-a. as loop
-
-```bash
-for i in *.gz
-do
-echo ${i}
-zcat ${i} | awk '{s++}END{print s/4}'
-done
-```
-
-## Exercise 5 
-1. Let us start by indexing the fasta
-
-```bash
-bowtie2-build reference.fasta.gz bw2index
-```
-What files are generated?
-
-2. Start to map the data
-```bash
-bowtie2 -x bw2index -U file.trimmed.gz -S output.sam
-``` 
-
-
-```bash
-##or step1 and step2 if we are using bwa
-bwa index reference.fasta.gz
-bwa aln -t 5 reference.fasta.gz file.trimmed.fastq > file.trimmed.sai 
-bwa samse reference.fasta.gz file.trimmed.sai file.trimmed.fastq > file.trimmed.sam
-``` 
-
- 
-3. Convert the sam files to bam
-```bash
-samtools view file.trimmed.sam -b > file.trimmed.bam
-```
-
-4. Which files are bigger, the sam files or the bam files?
-```bash
-ls -l .
-``` 
-
-5. Visually inspect the first 10 reads of a bam file
-```bash
-samtools view file.trimmed.bam | head
-```
-
-6. Sort the bam files
+13. Get some statistics! 
  ```bash
- samtools sort file.trimmed.bam -o file.trimmed.sorted.bam
- ```
-
-7. How many reads do the bam files contain?
- ```bash
- samtools view -c file.trimmed.sorted.bam
+ samtools flagstat PRI-TJPGK-CATN-160-162.aegenomics.db3.bam
  ```
  
- 
-## Exercise 6 
-
-1. How many unmapped reads are there in both bams? 
- ```bash
- samtools flagstat file.trimmed.sorted.bam
- ```
-
-2. Remove unmapped reads and reads with mapping quality less than 30
- ```bash
- samtools view -b -F4 -q 30 file.trimmed.sorted.bam > file.filtered.bam
- ```
-
-3. How many reads were removed during filtering? (Compare output of exercise 6.1 and below command)
- ```bash
- samtools view -c file.filtered.bam
- ```
-
-4. Remove duplicate reads
- ```bash
- samtools rmdup -s file.filtered.bam file.filtered.rmdup.bam
- ```
-
-5. How many reads were duplicates?
- ```bash
- samtools view -c file.filtered.rmdup.bam 
- ```
-
-6. Get the average length of the remaining reads
- ``` 
- samtools view file.filtered.rmdup.bam | awk '{print length($10)}' | datamash mean 1 
- ```
-
-## Exercise 7
-
-1. Index the bam files
- ```bash
- samtools index file.filtered.rmdup.bam
- ```
-
-2. Run mapDamage
- ```bash
- mapDamage -i file.filtered.rmdup.bam -r paeruginosa.fasta.gz --no-stats
- ```
-
-3. Look at the plots 
 
 # Competitive mapping, quality controlled reads. (The Holi pipeline setp-by-step) 
 Go to your working directory (wdir) and make a new folder called mapping
