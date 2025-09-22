@@ -108,8 +108,6 @@ sbatch --array=0-$((N-1)) /projects/course_3/data/day2/scripts/filter_damage_arr
 
 ```
 
-
-
 Now **patience**, all jobs will now run for some time (You can always check them using your `sacct -u <KUID>` command), and in the meantime we can have an in detailed look at the `filterBAM` results from the single file `PRI-TJPGK-CATN-26-28.stats.1.tsv.gz`.
 
 ```
@@ -324,11 +322,11 @@ Unfortunately we couldn't get quicksand to run on the virtual machines, so I ran
 ## activate environments, etc
 
 ```
-conda activate env2
-mamba install kallisto=0.50
+module load kallisto
+kallisto --version
 
-qsdir=~/course/data/day3/results/quicksand
-refdir=~/course/data/day3/db/refseq_mtdna_genomes_byfam
+qsdir=/projects/course_3/data/day3/results/quicksand
+refdir=/projects/course_3/data/day3/db/refseq_mtdna_genomes_byfam
 
 ls $qsdir
 ls $refdir | head
