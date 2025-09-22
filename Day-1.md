@@ -249,11 +249,13 @@ In this tutorial, the focus is on `Bowtie2`. The main reason is that ancient env
 **Equally important is the choice of database**. The database largely determines how specific and sensitive your analysis will be. A large or complex database increases sensitivity but can slow the process down, while a smaller one may miss real matches. In practice, there is always a trade-off between speed, sensitivity, and specificity, and the optimal balance depends on the goals of your study. 
 
 ### Choose your groups working dir for the assignment, there is also a folde with your group name e.g. group01, group02, group03..
+```
 cd ~/projects/course_3/scratch/groupX
-
+```
 ### Link the 6 sequencing files provided for Prof. Brown’s samples
+```
 ln -s ~/projects/course_3/data/day1/fastq/*fq.gz .
-
+```
 
 Let's first test that the command works
 
