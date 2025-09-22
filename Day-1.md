@@ -120,8 +120,23 @@ bowtie2 -x ../db/aegenomics.db3 PRI-TJPGK-CATN-112-114.fq.gz
 ``` 
 Remember everything consumes resources. ;)
 
+## [unicorn](https://github.com/GeoGenetics/unicorn) and [bamfilter](https://github.com/genomewalker/bam-filter)
 
+With unicorn and bamfilter you can get a number of statistics from the alignment process
 
+16.Run bam-filter
+```bash
+module load bam-filter
+filterBAM filter ../results/PRI-TJPGK-CATN-112-114.aegenomics.db3.bam --stats PRI-TJPGK-CATN-112-114.aegenomics.db3.stats
+```
+
+17. Run unicorn
+```bash
+unicorn refstats -b ../results/PRI-TJPGK-CATN-112-114.aegenomics.db3.bam > ../results/PRI-TJPGK-CATN-112-114.aegenomics.db3.stats
+unicorn tidstats -b ../results/PRI-TJPGK-CATN-112-114.aegenomics.db3.bam -a ls ../taxonomy/acc2taxid.map2.gz -n ../taxonomy/names.dmp -n ../taxonomy/nodes.dmp
+```
+
+Take a look at the stats!!
 
 # Competitive mapping, quality controlled reads. (The Holi pipeline set-by-step) 
 Go to your working directory (wdir) and make a new folder called mapping
