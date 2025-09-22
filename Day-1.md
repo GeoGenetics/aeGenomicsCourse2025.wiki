@@ -217,7 +217,7 @@ If you want to upload files from your local machine back to the cluster, you sim
 ```
 rsync -av /path/to/your/folder/*.read_length.txt <KUID>@mjolnirgate01fl:/projects/course_3/scratch/<KUID>/
 ```
-
+# Group assignment 
 ## Competitive mapping
 
 Once your reads have been quality-checked, the next step is to align them to a reference database. This stage is critical because both the choice of alignment tool and the database itself strongly influence the accuracy and sensitivity of your results.
@@ -230,7 +230,7 @@ In this tutorial, the focus is on `Bowtie2`. The main reason is that ancient env
 
 **Equally important is the choice of database**. The database largely determines how specific and sensitive your analysis will be. A large or complex database increases sensitivity but can slow the process down, while a smaller one may miss real matches. In practice, there is always a trade-off between speed, sensitivity, and specificity, and the optimal balance depends on the goals of your study. 
 
-### Choose your groups working dir for the assignment
+### Choose your groups working dir for the assignment, there is also a folde with your group name e.g. group01, group02, group03..
 cd ~/projects/course_3/scratch/groupX
 
 ### Link the 6 sequencing files provided for Prof. Brown’s samples
@@ -257,7 +257,6 @@ Before moving on to the group assignment, take a moment to reflect on these mapp
 
 Hint: In metagenomic datasets, what would you expect to align to a reference genome database, would this be high or is it natural to see only a small fraction mapping? And why?
 
-# Group assignment 
 
 ## Mapping your data
 
