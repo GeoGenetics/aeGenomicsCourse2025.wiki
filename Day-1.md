@@ -103,7 +103,25 @@ samtools view -h PRI-TJPGK-CATN-160-162.aegenomics.db3.bam | less -S
  ```bash
  samtools flagstat PRI-TJPGK-CATN-160-162.aegenomics.db3.bam
  ```
- 
+
+##Let's try playing with mapping
+
+14. Can you build an index?
+```bash
+cd ../db
+bowtie2-build aegenomics.db3.fasta aegenomics.db3
+```
+This is a tricky one, more likely than not it will fail
+
+15. Fortunately an index is already there for you to play. So try mapping one of the fastq's
+```bash
+cd ../fastq
+bowtie2 -x ../db/aegenomics.db3 PRI-TJPGK-CATN-112-114.fq.gz
+``` 
+Remember everything consumes resources. ;)
+
+
+
 
 # Competitive mapping, quality controlled reads. (The Holi pipeline set-by-step) 
 Go to your working directory (wdir) and make a new folder called mapping
