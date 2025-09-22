@@ -136,7 +136,7 @@ filterBAM filter ../results/PRI-TJPGK-CATN-112-114.aegenomics.db3.bam --stats PR
 17. Run unicorn
 ```bash
 unicorn refstats -b ../results/PRI-TJPGK-CATN-112-114.aegenomics.db3.bam > ../results/PRI-TJPGK-CATN-112-114.aegenomics.db3.stats
-unicorn tidstats -b ../results/PRI-TJPGK-CATN-112-114.aegenomics.db3.bam -a ls ../taxonomy/acc2taxid.map2.gz -n ../taxonomy/names.dmp -n ../taxonomy/nodes.dmp
+unicorn tidstats -b ../results/PRI-TJPGK-CATN-112-114.aegenomics.db3.bam -a ../taxonomy/acc2taxid.map2.gz -n ../taxonomy/names.dmp -d ../taxonomy/nodes.dmp
 ```
 
 Take a look at the stats!!
