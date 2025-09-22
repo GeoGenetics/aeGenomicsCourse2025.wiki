@@ -250,11 +250,11 @@ In this tutorial, the focus is on `Bowtie2`. The main reason is that ancient env
 
 ### Choose your groups working dir for the assignment, there is also a folde with your group name e.g. group01, group02, group03..
 ```
-cd ~/projects/course_3/scratch/groupX
+cd /projects/course_3/scratch/groupX
 ```
 ### Link the 6 sequencing files provided for Prof. Brown’s samples
 ```
-ln -s ~/projects/course_3/data/day1/fastq/*fq.gz .
+ln -s /projects/course_3/data/day1/fastq/*fq.gz .
 ```
 
 Let's first test that the command works
