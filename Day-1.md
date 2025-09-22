@@ -116,9 +116,12 @@ This is a tricky one, more likely than not it will fail
 15. Fortunately an index is already there for you to play. So try mapping one of the fastq's
 ```bash
 cd ../fastq
-bowtie2 -x ../db/aegenomics.db3 PRI-TJPGK-CATN-112-114.fq.gz
+bowtie2 -x ../db/aegenomics.db3 PRI-TJPGK-CATN-112-114.fq.gz > PRI-TJPGK-CATN-112-114.sam
 ``` 
-Remember everything consumes resources. ;)
+Convert to bam
+```bash
+samtools view -b PRI-TJPGK-CATN-112-114.sam > PRI-TJPGK-CATN-112-114.bam
+```
 
 ## [unicorn](https://github.com/GeoGenetics/unicorn) and [bamfilter](https://github.com/genomewalker/bam-filter)
 
