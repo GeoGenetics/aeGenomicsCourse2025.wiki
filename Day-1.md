@@ -261,7 +261,7 @@ Let's first test that the command works
 
 ```
 module load bowtie2 samtools   
-srun -A teaching --reservation=aeGenomics2025 --cpus-per-task=5 --mem=50G --time=00:15:00 bowtie2 --threads 5 -k 100 -x ~/projects/course_3/data/day1/db/aegenomics.db3 -U fastq/PRI-TJPGK-CATN-26-28.vs.fq.gz --no-unal | samtools view -bS - > PRI-TJPGK-CATN-26-28.bam
+srun -A teaching --reservation=aeGenomics2025 --cpus-per-task=5 --mem=50G --time=00:15:00 bowtie2 --threads 5 -k 100 -x /projects/course_3/data/day1/db/aegenomics.db3 -U fastq/PRI-TJPGK-CATN-26-28.vs.fq.gz --no-unal | samtools view -bS - > PRI-TJPGK-CATN-26-28.bam
 ```
 
 It should now print something like this to stdout
