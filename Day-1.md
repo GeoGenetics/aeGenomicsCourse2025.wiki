@@ -12,13 +12,9 @@ Here you can only read the data. Go ahead, try to create a directory:
 
 ```mkdir some_dir_name```
 
-So you can copy this data to your own folder under 
+So you can copy this data to your own folder under scratch space:
 
-```/projects/course_3/people/<ku_id>```
-
-Or you can also move it to your scratch space:
-
-```/projects/course_3/scratch/<your_folder>``` 
+```/projects/course_3/scratch/<KU-ID>``` 
 
 The main objective of these exercises is to familiarize yourself with the command line and common bioinformatic file formats at the same time. 
 
@@ -71,7 +67,7 @@ cp /maps/projects/course_3/data/day1/db/aegenomics.db3.fasta .
 
 ```bash
 cd /projects/course_3/data/day1/db
-less -S aegenomics.db3.fasta #Navigate the file with un/down arrows. Exit the less command with q
+less -S aegenomics.db3.fasta #Navigate the file with up/down arrows. Exit the less command with q
 ```
 
 8. Now let's look as a fastq
@@ -90,7 +86,7 @@ seqtk size aegenomics.db3.fasta
 
 10. How does one of the fastq's look like?
 
-## How do Sequence AlignMent files look? 
+## How do Sequence AlignmMent files look? 
  
 11. Have a look at a bam file (binary Sequence AlignMent)
 ```bash
@@ -109,7 +105,7 @@ samtools view -h PRI-TJPGK-CATN-160-162.aegenomics.db3.bam | less -S
  ```
  
 
-# Competitive mapping, quality controlled reads. (The Holi pipeline setp-by-step) 
+# Competitive mapping, quality controlled reads. (The Holi pipeline set-by-step) 
 Go to your working directory (wdir) and make a new folder called mapping
 
 ```
