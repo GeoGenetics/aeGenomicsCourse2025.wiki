@@ -3,7 +3,7 @@
 Let's go to the day1 folder, and double check that all files needed have been generated and no errors or like has happened.
 ```
 
-cd /projects/course_3/scratch/<KU-ID>/day1/
+cd /projects/course_3/scratch/groupX/day1/
 ```
 
 We can now explore the alignment files with samtools. Remember that you can use the view function to inspect the contents of a BAM/SAM file. Try using the -h and -H options — notice how -H (header only) prints just the header, including log information from samtools at the bottom.
@@ -36,14 +36,32 @@ Before we explore Unicorn in practice, it’s a good idea to familiarize yoursel
 
 Please discuss in your group; (i) what options were flagged in the command above? Try and identify options that could be useful to set for obtaining a bam file with reads to references that have higher likelihood of being true? 
 
+Let's make a new directory for the day2 (remember to change the path to your group's folder in the below command)
 
 ```
-mkdir /projects/course_3/scratch/<KU-ID>/day2/        # Let's make a new directory for the day2
-cd /projects/course_3/scratch/<KU-ID>/day2/           # and place ourselves in it
+cd /projects/course_3/scratch/groupX/
+```
 
-ln -s /projects/course_3/scratch/<KU-ID>/day1/*bam .  # Then we make symbolic links to the bam files in the day1 folder
+```
+mkdir day2/ 
+```
+and place ourselves in it
 
-module load filterbam samtools         # Load the modules and execute a text command to see if we done good?
+```       
+cd day2/ 
+```
+
+Then we make symbolic links to the bam files in the day1 folder
+
+```
+ln -s /projects/course_3/scratch/groupX/day1/*bam .  
+```
+Load the modules 
+```
+module load filterbam samtools   
+```
+and execute a text command to see if we done good?
+```      
 srun -A teaching --reservation=aeGenomics2025 --cpus-per-task=5 --mem=80G --time=00:30:00 filterBAM filter --bam PRI-TJPGK-CATN-26-28.bam -N -A 92 -a 95 -n 50 -b 0.5 -B 0.01 -e 0.6 -t 5 --sort-by-name --sort-memory 8G --include-low-detection --stats PRI-TJPGK-CATN-26-28.stats.1.tsv.gz --stats-filtered PRI-TJPGK-CATN-26-28.stats-filtered.tsv.gz --bam-filtered PRI-TJPGK-CATN-26-28.filtered.bam
 
 ```
@@ -128,7 +146,8 @@ cat bam-filter_header.tsv bam-filter_stats.tmp > bam-filter_stats.tsv
 
 Lets view the output
 ```
-less -S bam-filter_stats.tsv
+module load visidata
+visidata bam-filter_stats.tsv
 ```
 Using nano or vim or like add the string "sample" to the first line before reference, and seperate this with a tab.
 
