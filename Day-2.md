@@ -119,6 +119,12 @@ Lets make a log folder for the log files
 mkdir logs
 ```
 
+Make a new sample.list of the bam files you now have
+```
+ll PRI-TJPGK-CATN-*bam | awk '{print $9}' | cut -f1 -d. | uniq > sample.list
+```
+
+
 We first make a variable with the number of jobs we would like to run, using the sample.list here
 ```
 N=$(wc -l < sample.list)
