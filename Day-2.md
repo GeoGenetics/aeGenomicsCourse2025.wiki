@@ -13,7 +13,7 @@ It’s also a good idea to explore the BAM file format itself and see if you can
 
 You can also try out the -c option, which counts the number of alignments in your BAM file.
 ```
-load module samtools
+module load samtools
 
 samtools view PRI-TJPGK-CATN-26-28.bam | head -40
 samtools view PRI-TJPGK-CATN-26-28.bam | head -40 | awk '{print $10}'
