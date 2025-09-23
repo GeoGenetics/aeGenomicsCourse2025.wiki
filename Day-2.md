@@ -102,7 +102,7 @@ sacct -u <KUID> -o JobID,JobName,ReqMem,MaxRSS%15 | awk 'NR==1 {print $0, "MaxRS
       else if(val ~ /M/) val=val/1024; \
       else if(val ~ /G/) val=val; \
       else val=0; \
-      print $1,$2,$3,$4,val "G"}' | less -S
+      print $1,$2,$3,$4,val "G"}' | tail -25
 ```
 When running slurm jobs, you should always make sure that you do not ask for more than you need that is good slurm behaviour.
 
@@ -154,12 +154,13 @@ zcat  PRI-TJPGK-CATN-26-28.stats.tsv.gz | head -1 > bam-filter_header.tsv
 cat bam-filter_header.tsv bam-filter_stats.tmp > bam-filter_stats.tsv
 ```
 
-Lets view the output
+Lets view the output, but before we need to add, using nano, string "sample" to the first line before reference, and separate this with a tab. (ask Mikkel if in doubt)
+
 ```
 module load visidata
 visidata bam-filter_stats.tsv
 ```
-Using nano or vim or like add the string "sample" to the first line before reference, and seperate this with a tab.
+
 
 Explore key statistics using R, make a few plots of the values that you find interesting/important
 
