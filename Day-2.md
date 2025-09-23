@@ -114,6 +114,10 @@ Lets, download the stats.tsv.gz file and explore this in R on your local machine
 Once done with the bam-filter for the single sample, lets run metaDMG before we dig into the specifics of the bam-filter output.
 So let's run a loop over all files, that takes the files through, `filterBAM`, the lca algorithm, then fitting the damage using dfit and the merging the two output (aggregate) thus we end up with a taxa, with number of reads uniquely classified and the connected statistics such as, damage, gc, readlength etc. More on this later, we set this running so it can finish in the background while we take a look at the bam-filter stats file.
 
+Lets make a log folder for the log files
+```
+mkdir logs
+```
 
 We first make a variable with the number of jobs we would like to run, using the sample.list here
 ```
