@@ -139,7 +139,7 @@ sbatch --array=0-$((N-1)) /projects/course_3/data/day2/scripts/filter_damage_arr
 Now **patience**, all jobs will now run for some time (You can always check them using your `sacct -u <KUID>` command), and in the meantime we can have an in detailed look at the `filterBAM` results from the single file `PRI-TJPGK-CATN-26-28.stats.1.tsv.gz`.
 
 ```
-rsync -av <KUID>@mjolnirgate01fl:/projects/course_3/scratch/<KUID>/day2/PRI-TJPGK-CATN-26-28.stats.1.tsv.gz /path/to/your/Downloads/
+rsync -av <KUID>@mjolnirgate01fl:/projects/course_3/scratch/groupX/day2/PRI-TJPGK-CATN-26-28.stats.1.tsv.gz /path/to/your/Downloads/
 ```
 
 You should now open the file in your preferred statistical tool, e.g. R, Rstudio, MatLab, etc. and do some data exploration. Think about ways to illustrate your data, especially the filters on the data you discussed above. That could be ani, n_reads, n_align, breadth, gini .... Maybe you can use gghighligt to show how your filters work on your entire data, or color the data by above and below your thresholds?
@@ -160,7 +160,12 @@ Lets view the output, but before we need to add, using nano, string "sample" to 
 module load visidata
 visidata bam-filter_stats.tsv
 ```
+Visidata is a nice way to view tables, you can even click the top menu. 
+`Press q` to quit
 
+```
+rsync -av <KUID>@mjolnirgate01fl:/projects/course_3/scratch/groupX/day2/bam-filter_stats.tsv /path/to/your/Downloads/
+```
 
 Explore key statistics using R, make a few plots of the values that you find interesting/important
 
@@ -176,6 +181,10 @@ Now lets merge the aggregated results from metaDMG and do some damage plots
 for file in  *.bdamage.gz.stat.gz ;  do echo "$file"; zcat "$file" | tail -n +2| awk -v filename="$file" '{print filename "\t" $0}' >> metadmg_data2.tsv ; done
 head -1 *.bdamage.gz.stat.gz > metadmg_header.tsv
 cat metadmg_header.tsv metadmg_data2.tsv > metadmg_data_final.tsv
+```
+
+```
+rsync -av <KUID>@mjolnirgate01fl:/projects/course_3/scratch/groupX/day2/metadmg_data_final.tsv /path/to/your/Downloads/
 ```
 
 We can now parse all our alignments for each read to a taxonomic classifier in this case we use [ngsLCA](https://github.com/miwipe/ngsLCA). But before this can be done ngsLCA assumes that the bam/sam files are sorted by readID. Therefore we flagged the option -N in bam-filter, which sorts the filtered bam by readID.
