@@ -397,19 +397,8 @@ ggsave("readlength_distributionPerKingdom.pdf", plot, width = 13, height = 20)
 ```
 
 
-
-
-
-Lets again make a list of the samples we need to loop over.
-
-```
-ll PRI-TJPGK-CATN-*bam | awk '{print $9}' | cut -f1 -d. | uniq  > sample.list
-````
-
 # metaDMG
-lets make a merged output we can play with in R, OBS, remember to edit the header in the course_data.tsv file.
-
-An Rscript can be found here as a suggestion ~/course/data/day2/scripts/aeGonmics_Euks20024.R  
+Lets make a merged output we can play with in R, OBS, remember to edit the header in the course_data.tsv file.
 
 ```
 for file in  *.bdamage.gz.stat.gz ;  do echo "$file"; zcat "$file" | awk -v filename="$file" '{print filename "\t" $0}' >> course_data2.tsv ; done
@@ -418,11 +407,23 @@ head -1 course_data2.tsv > header.tmp
 cat header.tmp data_course_data.tsv > course_data.tsv
 ```
 
+Down load the course_data.tsv file locally. 
 
+An Rscript example can be found here as a suggestion /projects/course_3/data/day2/scripts/aeGonmics_Euks20024.R  
+
+```
+more /projects/course_3/data/day2/scripts/aeGonmics_Euks20024.R 
+``` 
+
+you will need to download all Rscripts in from this folder, the aeGonmics_Euks20024.R needs these other scripts to make the plots, please update the path to these scripts when going through aeGonmics_Euks20024.R. 
+
+```
+rsync -av <KUID>@mjolnirgate01fl:/projects/course_3//projects/course_3/data/day2/scripts/* /path/to/your/downloads_folder/
+```
 
 # quicksand and kallisto analysis
 
-Unfortunately we couldn't get quicksand to run on the virtual machines, so I ran quicksand on the test samples and then copied the output to `$qsdir`.
+Unfortunately we couldn't get quicksand to run on the virtual machines, so I ran quicksand on the test samples and then copied the output to `/projects/course_3/data/day3/results/quicksand/`.
 
 ## activate environments, etc
 
@@ -471,8 +472,8 @@ echo $ancient_fams
 ## Do kallisto analysis on only the ancient families
 
 ```
-mkdir -p ~/course/wdir/kal
-cd ~/course/wdir/kal
+mkdir -p /projects/course_3/scratch/groupX/day2/kal
+cd /projects/course_3/scratch/groupX/day2/kal
 ```
 
 
