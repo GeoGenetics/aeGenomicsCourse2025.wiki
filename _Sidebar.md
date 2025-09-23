@@ -17,6 +17,7 @@
   - [DNA authentication](Day-3#ancient-dna-authentication-in-time-series-data)
   - [Euka](Day-3#euka---a-tetrapodic-and-arthropodic-taxa-detection-from-modern-and-ancient-environmental-dna-using-pangenomic-reference-graphs)
   - [Soybean](Day-3#soibean--species-specific-taxonomic-classification-and-abundance-estimation))
+  - [keelime](Day-3#keelime---hybrid-assembly-for-aedna-using-a-pangenome-graph)
   - [Quicksand/kallisto](Day-3#quicksand-and-kallisto-analysis)
   - [Phylogenetic placement](Day-3#phylogenetic-placement-tutorial)
 - [Day 4](Day-4)
