@@ -1,15 +1,13 @@
 # Ancient pathogens
 
-#### Introduction
-​
+#### Introduction​
 In this tutorial we will analyse ancient plague DNA.
 ​
 #### Set up
-​
-We will map our putative ancient plague sequencing reads against the reference genomes of three different species of Yersinia
+We will map our putative ancient plague sequencing reads against the reference genomes of three different species of *Yersinia*
 ​
 - *Yersinia pestis*, the causative agent of plague (`GCF000009065.1`)
-- *Yersinia pseudotuberculosis*, the closest relative species of *Y pestis* and a rare, usually mild food-borne pathogen (`GCF_000834295.1`)
+- *Yersinia pseudotuberculosis*, the closest relative species of *Y pestis* and a usually mild food-borne pathogen (`GCF_000834295.1`)
 - *Yersinia intermedia*, a more distantly related species commonly found in the environment (`GCF_009730055.1`)
 ​
 first, some environment and program set up
@@ -34,10 +32,8 @@ bowtie2-build GCF_000009065.1_ASM906v1_genomic.fna GCF_000009065.1_ASM906v1
 bowtie2-build GCF_000834295.1_ASM83429v1_genomic.fna GCF_000834295.1_ASM83429v1
 bowtie2-build GCF_009730055.1_ASM973005v1_genomic.fna GCF_009730055.1_ASM973005v1
 ```
-​
 #### Read mapping
-​
-We're now ready to map our reads. The following command will map reads using `bowtie2` in `end-to-end` mode, and stream the output into `samtools` to convert into a sorted BAM file.
+We are now ready to map our reads. The following command will map reads using `bowtie2` in `end-to-end` mode, and stream the output into `samtools` to convert into a sorted BAM file.
 ​
 ```
 bowtie2 -x GCF_000009065.1_ASM906v1 -p 4 --end-to-end -U RISE505.fq.gz | samtools view -bh | samtools sort - > RISE505.GCF_000009065.1_ASM906v1.mapped.sort.bam
