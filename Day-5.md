@@ -89,7 +89,6 @@ The output of `mapDamage2` is one output folder for each of the three BAM files.
 - Are the damage patterns consistent with ancient Yersinia DNA?
 
 #### Detailed coverage statistics
-​
 The `BEDTools` suite is a very useful toolkit for obtaining more detailed coverage statistics that can be used in downstream analyses. First, we will use the `genomecov` tool to compute histograms for the number of bases covered at a certain coverage for all contigs in the assembly, as well as genome-wide. We will apply a mapping quality filter (MQ >= 20) to restrict our analyses to reads mapped with high confidence
 ​
 ```
