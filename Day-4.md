@@ -472,3 +472,25 @@ cp /projects/course_3/data/day4/2025/results/filterbam/bam-filter_* .
 cp /projects/course_3/data/day4/2025/results/metadmg/tp-metadmg.tsv .
 cp /projects/course_3/data/day4/2025/results/metadmg/lca-metadmg.tsv .
 ```
+
+
+## Step 5: post-processing and data visualization 
+
+Now we can download all the necessary files to continue the analysis locally in R, preferably using a visual interface such as RStudio or VS Code. This is what we'll need:
+
+```bash
+# 1) filterBAM results
+# 2) metaDMG results
+# 3) metadata, to be found in: /projects/course_3/data/day4/2025/metadata.tsv
+# 4) Tax file, to be found in: /projects/course_3/data/day4/misc/aegenomics.tax.tsv
+# 5) Rscripts, to be found in: /projects/course_3/data/day4/2025/Rscripts/*
+```
+
+R scripts are organized as:
+
+`01_post_processing`: Preliminary data exploration. Combine taxonomic profiling with damage estimates. Damage authentication. 
+
+`02_alpha_and_betadiversity.R`: Data handling, normalizations, richness and diversity estimations, NMDS ordinations.
+
+`03_functional.R`: Reference-based functional profiling.
+
