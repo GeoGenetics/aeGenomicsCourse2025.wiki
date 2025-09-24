@@ -15,8 +15,10 @@ We will map our putative ancient plague sequencing reads against the reference g
 first, some environment and program set up
 ​
 ```
-conda activate mapping
-mamba install bedtools
+srun -A teaching --reservation=aeGenomics2025 --cpus-per-task=6 --mem=30G --time=03:00:00 --pty bash 
+
+cd /projects/course_3/scratch/groupX/
+module load bedtools
 mkdir pathogens
 cd pathogens
 ln -s ~/course/data/day5/* .
@@ -25,6 +27,7 @@ ln -s ~/course/data/day5/* .
 We will use `bowtie2` to map our sequencing reads to these reference genomes. To do so we first need to build an index for each reference
 ​
 ```
+module load bowtie2 samtools
 bowtie2-build GCF_000009065.1_ASM906v1_genomic.fna GCF_000009065.1_ASM906v1
 bowtie2-build GCF_000834295.1_ASM83429v1_genomic.fna GCF_000834295.1_ASM83429v1
 bowtie2-build GCF_009730055.1_ASM973005v1_genomic.fna GCF_009730055.1_ASM973005v1
@@ -85,6 +88,7 @@ bowtie2 -x GCF_009730055.1_ASM973005v1 -p 4 --end-to-end -U RISE505.fq.gz | samt
 To authenticate our data we need to examine whether the mapped reads show fragment lengths and post-mortem damage patterns typical of ancient DNA. We use `mapDamage2` to compute and visualise those patterns
 ​
  ```
+module load mapdamage2
  mapDamage -i RISE505.GCF_000009065.1_ASM906v1.mapped.sort.rmdup.bam -r GCF_000009065.1_ASM906v1_genomic.fna --no-stats -d RISE505.GCF_000009065.1_ASM906v1
  mapDamage -i RISE505.GCF_000834295.1_ASM83429v1.mapped.sort.rmdup.bam -r GCF_000834295.1_ASM83429v1_genomic.fna --no-stats -d RISE505.GCF_000834295.1_ASM83429v1
  mapDamage -i RISE505.GCF_009730055.1_ASM973005v1.mapped.sort.rmdup.bam -r GCF_009730055.1_ASM973005v1_genomic.fna --no-stats -d RISE505.GCF_009730055.1_ASM973005v1
