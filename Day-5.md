@@ -78,12 +78,14 @@ bowtie2 -x GCF_009730055.1_ASM973005v1 -p 4 --end-to-end -U RISE505.fq.gz | samt
 
 To authenticate our data we need to examine whether the mapped reads show fragment lengths and post-mortem damage patterns typical of ancient DNA. Here we use the program `mapDamage2` to compute and visualise those patterns
 ​
- ```
+```
 module load mapdamage2
  mapDamage -i RISE505.GCF_000009065.1_ASM906v1.mapped.sort.rmdup.bam -r GCF_000009065.1_ASM906v1_genomic.fna --no-stats -d RISE505.GCF_000009065.1_ASM906v1
  mapDamage -i RISE505.GCF_000834295.1_ASM83429v1.mapped.sort.rmdup.bam -r GCF_000834295.1_ASM83429v1_genomic.fna --no-stats -d RISE505.GCF_000834295.1_ASM83429v1
  mapDamage -i RISE505.GCF_009730055.1_ASM973005v1.mapped.sort.rmdup.bam -r GCF_009730055.1_ASM973005v1_genomic.fna --no-stats -d RISE505.GCF_009730055.1_ASM973005v1
 ```
+The output of `mapDamage2` is one output folder for each of the three BAM files. In the results folders, the file `Length_plot.pdf` shows the length distribution for the mapped reads, whereas `Fragmisincorporation_plot.pdf` shows the DNA damage patterns.
+
 - Are the damage patterns consistent with ancient Yersinia DNA?
 
 #### Detailed coverage statistics
