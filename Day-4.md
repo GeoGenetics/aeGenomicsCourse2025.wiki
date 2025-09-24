@@ -1,4 +1,4 @@
-# Day 4 — Ancient Environmental Prokariotic Genomics: Hands-on Session
+# Ancient Environmental Prokaryotic Genomics: Hands-on Session
 
 In this tutorial, we will replicate some of the current analytical workflows for ancient prokaryotic metagenomes. By the end of this tutorial, you should be able to:
 - Pre-process sequencing reads.
