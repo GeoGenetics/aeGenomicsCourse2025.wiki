@@ -285,8 +285,10 @@ Now we don't know if all these taxa are ancient or not, just that the reads are 
 
 ## Plotting general statistics on the nature of the data from the lca output in R.
 
-Activate your R environment, OBS! if you want to be able to view the output directly you can download the lca files.
-
+Let's first start a shell on the allocated server
+```
+srun -A teaching --reservation=aeGenomics2025 --cpus-per-task=6 --mem=50G --time=02:00:00 --pty bash
+```
 
 First we create and add header to a new file
 ```
@@ -304,7 +306,9 @@ do
     awk -v id="$id" '{print id "," $2 "," $1}' >> long_table.csv
 done
 ```
-
+```
+rsync -av <KUID>@mjolnirgate01fl:/projects/course_3/scratch/npl206/day2 /path/to/your/downloads_folder/
+```
 Then we download the table, use the rsync -av command above, but change the file you are downloading. 
 
 Then in your R / Rstudio you can plot the data in any way you want, but there is an example below (OBS this is to be used in R/Rstudio)
@@ -312,7 +316,7 @@ Then in your R / Rstudio you can plot the data in any way you want, but there is
 # Load necessary library
 library(ggplot2)
 
-# Read the combined table
+# Read the combined table, remember to check that the path points to the long_table.csv file. 
 data <- read.csv("long_table.csv", header = TRUE,
                  col.names = c("ID", "Readlength", "Count"))
 
@@ -327,7 +331,7 @@ myplot <- ggplot(data, aes(x = Readlength, y = Count)) +
   labs(title = "Read Length Distributions by Sample",
        x = "Read length",
        y = "Read count")
-
+myfile
 # Save to file
 ggsave("readlength_distributionTotal.pdf", myplot, width = 20, height = 20)
 ```
@@ -380,7 +384,7 @@ data <- read.csv("long_table2.csv", header = TRUE,
 data <- na.omit(data)
 
 # Plot per-category read length distribution
-plot <- ggplot(data, aes(x = Readlength, y = Count, fill = Category)) +
+plot2 <- ggplot(data, aes(x = Readlength, y = Count, fill = Category)) +
   geom_area(alpha = 0.8) +
   scale_fill_viridis_d() +
   facet_wrap(~ID, scales = "free_y", ncol = 2) +
@@ -392,6 +396,7 @@ plot <- ggplot(data, aes(x = Readlength, y = Count, fill = Category)) +
   ) +
   theme(plot.title = element_text(hjust = 0.5))
 
+plot2
 # Save to file
 ggsave("readlength_distributionPerKingdom.pdf", plot, width = 13, height = 20)
 ```
@@ -403,11 +408,11 @@ Lets make a merged output we can play with in R, OBS, remember to edit the heade
 ```
 for file in  *.bdamage.gz.stat.gz ;  do echo "$file"; zcat "$file" | awk -v filename="$file" '{print filename "\t" $0}' >> course_data2.tsv ; done
 grep 'taxid' course_data2.tsv -v > data_course_data.tsv
-head -1 course_data2.tsv > header.tmp
+head -1 course_data2.tsv |sed '1s/^[^[:space:]]*/label/' > header.tmp
 cat header.tmp data_course_data.tsv > course_data.tsv
 ```
 
-Down load the course_data.tsv file locally. 
+Download the course_data.tsv file locally. 
 
 An Rscript example can be found here as a suggestion /projects/course_3/data/day2/scripts/aeGonmics_Euks20024.R  
 
@@ -415,11 +420,16 @@ An Rscript example can be found here as a suggestion /projects/course_3/data/day
 more /projects/course_3/data/day2/scripts/aeGonmics_Euks20024.R 
 ``` 
 
-you will need to download all Rscripts in from this folder, the aeGonmics_Euks20024.R needs these other scripts to make the plots, please update the path to these scripts when going through aeGonmics_Euks20024.R. 
+you will need to download all Rscripts in from this folder, the aeGonmics_Euks20024.R needs these other scripts to make the plots, please update the paths to these scripts when going through aeGonmics_Euks20024.R. 
 
 ```
-rsync -av <KUID>@mjolnirgate01fl:/projects/course_3//projects/course_3/data/day2/scripts/* /path/to/your/downloads_folder/
+rsync -av <KUID>@mjolnirgate01fl:/projects/course_3/projects/course_3/data/day2/scripts/* /path/to/your/downloads_folder/
+
 ```
+
+In addition,  Prof. Eoghan Ó Muircheartaigh came back to me he now sent us the metadata related to the samples and site have a look and also lets dowload this too and use it in our plots `/projects/course_3/data/day1/metadata/metadata.tsv`.
+
+
 
 # quicksand and kallisto analysis
 
