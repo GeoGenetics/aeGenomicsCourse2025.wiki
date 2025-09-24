@@ -23,7 +23,7 @@ cd /projects/course_3/scratch/groupX/
 module load bedtools
 mkdir pathogens
 cd pathogens
-ln -s ~/course/data/day5/* .
+ln -s /projects/course_3/data/day5/* .
 ```
 ​
 We will use `bowtie2` to map our sequencing reads to these reference genomes. To do so we first need to build an index for each reference
