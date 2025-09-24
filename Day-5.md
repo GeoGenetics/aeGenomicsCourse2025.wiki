@@ -63,7 +63,7 @@ samtools rmdup -s RISE505.GCF_000009065.1_ASM906v1.mapped.sort.bam  RISE505.GCF_
 We can use the resulting file to check the new coverage
 ​
 ```
-samtools coverage RISE505.GCF_000009065.1_ASM906v1.mapped.sort.rmdup.bam
+samtools coverage RISE505.GCF_000009065.1_ASM906v1.mapped.sort.rmdup.bam | column -t
 ```
 ​
 - How much was the coverage reduced? 
