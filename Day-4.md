@@ -202,7 +202,7 @@ We'll map our de-replicated reads against a curated DB using Bowtie2 with specia
 ```bash
 # Mapping with Bowtie2
 bowtie2 -p 8 -k 100 \
-    -N 0 -D 5 -R 1 -L 22 -i S,0,2.50 \
+    -N 1 -D 5 -R 1 -L 22 -i S,0,2.50 \
     --np 1 --mp "1,1" --rdg "0,1" --rfg "0,1" --score-min "L,0,-0.1" \
     -x /projects/course_3/data/day4/db/aegenomics.db \
     -q results/dereplicated/PRI-TJPGK-CATN-112-114.derep.fastq.gz --no-unal \
@@ -211,7 +211,7 @@ bowtie2 -p 8 -k 100 \
 
 
 There's a lot going on in this last command. First, with <b>-k</b> we ask for 100 alignments per read. This is because many of those reads are going to be mapping equally well to multiple references. We can adjust the % identity in <b>--score-min "L,0,-0.1"</b>, where the -0.1 == 90, 0.05 == 95%
-We will do a fast search by using <b>-N 1 -D 5 -R 1 -L 22 -i S,0,2.50</b>. Those are the preset parameters for a fast search in Bowtie2, but with the difference that we are using <b>-N 1</b> to allow a mismatch in the seed to increase sensitivity and we will use.
+We will do a fast search by using <b>-N 1 -D 5 -R 1 -L 22 -i S,0,2.50</b>. Those are the preset parameters for a fast search in Bowtie2, but with the difference that we are using <b>-N 1</b> to allow a mismatch in the seed to increase sensitivity.
 
 The part <b>-i S,0,2.5</b> sets the interval function f to f(x) = 1 + 2.5 * sqrt(x), where x is the read length. It means how many seed substrings will generate.
 
@@ -227,7 +227,7 @@ This is just an example for the tutorial, in real life you might want to use:
 
 
 
-We sort the bam by coordinates to later remove the mapping duplicates.
+We sort the BAM by coordinates to then remove the mapping duplicates.
 
 ```bash
 # Soort by coordinates
@@ -250,7 +250,7 @@ picard MarkDuplicates \
 
 
 
-## Step 3: alingments and references filtering.
+## Step 3: alignments and references filtering.
 
 
 Now is time to remove some noise. As we set `-k 100` for the mapping step, we will have lots of unspecific mappings. Also we will have references with uneven coverage or that the reads are clumped in a few regions. 
@@ -344,15 +344,15 @@ filterBAM filter \
 samtools sort -n -@ 5 -m 8G -o results/filterbam/PRI-TJPGK-CATN-112-114.filtered.n.bam" results/filterbam/PRI-TJPGK-CATN-112-114.filtered.bam"
 ```
 
-The `-r` specifies where we can find the non-concatenated length of the references for the abundance estimation. With `-A` we will only keep those reads with at least 92% ANI and `-a`  will keep those references with at least 94% of average ANI. The `-n` will keep only those references with at least 3 reads mapping.
-
-After filtering, we sort the filterd BAM file by name using `samtools` so it can be used by metaDMG.
-
+The `-r` specifies where we can find the non-concatenated length of the references for the abundance estimation. With `-A` we will only keep those reads with at least 92% ANI and `-a`  will keep those references with at least 94% of average ANI. The `-n` will keep only those references with at least 3 reads mapping. Additionally, we will only keep references with normalized Gini < 0.4 and references with entropy > 0.6. 
 
 Is there a quick way of checking how many references have we filtered out?
 
+After filtering, we sort the filtered BAM file by name using `samtools` so it can be used by metaDMG.
 
-Finally, we can run the LCA function which will give us not only the number of read accros the tree, but also the estimated TAD80 abundance.
+
+
+Finally, we can run the LCA function which will give us not only the number of read across the tree, but also the estimated TAD80 abundance.
 
 ```bash
 # LCA
@@ -367,11 +367,7 @@ filterBAM lca \
     --lca-rank genus \
     --stats results/filterbam/PRI-TJPGK-CATN-112-114.stats-filtered.tsv.gz
 
-
 ```
-
-
-
 
 
 
@@ -382,7 +378,7 @@ filterBAM lca \
 No that we have our set of refined references, is time to authenticate them, this means to look for [damage](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3685887/) patterns. 
 
 
-The metaDMG steps are ran with equivalent parameter as for eukaryotes. 
+The metaDMG steps are run with equivalent parameters as for eukaryotes. 
 
 ```bash
 
@@ -394,7 +390,7 @@ metaDMG-cpp lca \
     --sim_score_low 0.90 --sim_score_high 1.0 --how_many 30 --weight_type 1 --fix_ncbi 0 --threads 6 \
     --bam results/filterbam/PRI-TJPGK-CATN-112-114.filtered.n.bam --out_prefix results/metadmg/PRI-TJPGK-CATN-112-114
 
-# Rename output to avoir overwriten files
+# Rename output to avoid overwrite files
 mv results/metadmg/PRI-TJPGK-CATN-112-114.stat.gz results/metadmg/PRI-TJPGK-CATN-112-114.lca.stat.gz
 
 # DFIT
@@ -414,9 +410,7 @@ metaDMG-cpp aggregate \
 
 ```
 
-
-
-Now that the samples processing is over, we can merge all individual outputs into combined tables which we will load into R for its further analysis. Here we have two options:
+Now that the samples processing is over, we can merge all individual (per sample) outputs into combined tables which we will load into R for its further analysis. Here we have two options:
 
 If we've been able to process all samples we can just merge the individual outputs of both filterBAM and metaDMG into a few combined files including: mapping statistics (filterBAM), LCA statistics [TAD80] (filterBAM), Damage estimates (metaDMG)
 LCA (metaDMG)
@@ -464,7 +458,7 @@ cat metadmg_header.tsv metadmg_data2.tsv > lca-metadmg.tsv
 rm metadmg_header.tsv metadmg_data2.tsv
 ```
 
-If processing all samples has not been posible, we can copy the files that has been previously generated using the exact same code as the one you just ran:
+If processing all samples has not been possible, we can copy the files that have been previously generated using the exact same code you just ran:
 
 ```bash
 cp /projects/course_3/data/day4/2025/results/filterbam/bam-filter_* .
