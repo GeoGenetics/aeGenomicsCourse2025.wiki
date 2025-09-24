@@ -108,7 +108,7 @@ We compute coverage histograms for all features in the `gff` file using
 samtools view -q20 -bh RISE505.GCF_000009065.1_ASM906v1.mapped.sort.rmdup.bam | bedtools coverage -a GCF_000009065.1_ASM906v1_genomic.gff -b stdin -hist > RISE505.GCF_000009065.1_ASM906v1.mapped.sort.rmdup.genes.coverage.tsv
 ```
 
-Now we have all primary results in place for further analysis and visualisation using `R`. We now need to cp the data down locally and work with this in your `R` environment
+Now we have all primary results in place for further analysis and visualisation using `R`. We now need to copy the data down locally and work with this in your `R` environment
 
 An `R` script with some follow up analyses is provided in the file `pathogens.R`. You can open this file in VS Code Studio, and use an interactive `R` terminal to work through the commands
 
