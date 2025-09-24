@@ -46,7 +46,7 @@ bowtie2 -x GCF_000009065.1_ASM906v1 -p 4 --end-to-end -U RISE505.fq.gz | samtool
 We can get a quick summary on the resulting coverage using
 ​
 ```
-samtools coverage RISE505.GCF_000009065.1_ASM906v1.mapped.sort.bam
+samtools coverage RISE505.GCF_000009065.1_ASM906v1.mapped.sort.bam | column -t
 ```
 ​
 - What is the average coverage we obtained on the main chromosome?
