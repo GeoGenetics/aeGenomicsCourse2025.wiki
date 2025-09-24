@@ -44,7 +44,7 @@ We can get a quick summary on the resulting coverage using
 ```
 samtools coverage RISE505.GCF_000009065.1_ASM906v1.mapped.sort.bam | column -t
 ```
-- What is the average coverage we obtained on the main chromosome?
+- What is the average read depth we obtained on the main chromosome? (contig `NC_003143.1`)
 
 
 Importantly, the coverage on this output will be overestimated, as we expect some proportion of the mapped reads to be PCR duplicates originating from the same DNA molecule. For downstream analyses, we first have to flag or remove those duplicate reads, e.g. using
@@ -59,7 +59,7 @@ We can use the resulting file to check the new coverage
 ```
 samtools coverage RISE505.GCF_000009065.1_ASM906v1.mapped.sort.rmdup.bam | column -t
 ```
-- How much was the coverage reduced?
+- How much was the average read depth reduced?
 
 We can also examine the coverage across the reference genome using a simple graphical view
 ​
