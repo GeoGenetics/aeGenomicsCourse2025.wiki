@@ -422,7 +422,7 @@ more /projects/course_3/data/day2/scripts/aeGonmics_Euks20024.R
 you will need to download all Rscripts in from this folder, the aeGonmics_Euks20024.R needs these other scripts to make the plots, please update the paths to these scripts when going through aeGonmics_Euks20024.R. 
 
 ```
-rsync -av <KUID>@mjolnirgate01fl:/projects/course_3/projects/course_3/data/day2/scripts/* /path/to/your/downloads_folder/
+rsync -av <KUID>@mjolnirgate01fl:/projects/course_3/data/day2/scripts/* /path/to/your/downloads_folder/
 
 ```
 
