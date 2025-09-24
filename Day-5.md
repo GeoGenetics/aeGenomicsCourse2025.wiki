@@ -44,45 +44,39 @@ We can get a quick summary on the resulting coverage using
 ```
 samtools coverage RISE505.GCF_000009065.1_ASM906v1.mapped.sort.bam | column -t
 ```
-- What is the average coverage we obtained on the main chromosome?  
+- What is the average coverage we obtained on the main chromosome?
 
-​
+
 Importantly, the coverage on this output will be overestimated, as we expect some proportion of the mapped reads to be PCR duplicates originating from the same DNA molecule. For downstream analyses, we first have to flag or remove those duplicate reads, e.g. using
 ​
 ```
 samtools rmdup -s RISE505.GCF_000009065.1_ASM906v1.mapped.sort.bam  RISE505.GCF_000009065.1_ASM906v1.mapped.sort.rmdup.bam
 ```
-​
 - What fraction of the mapped reads were duplicates?
-​
+
 We can use the resulting file to check the new coverage
 ​
 ```
 samtools coverage RISE505.GCF_000009065.1_ASM906v1.mapped.sort.rmdup.bam | column -t
 ```
-​
-- How much was the coverage reduced? 
-​
-​
+- How much was the coverage reduced?
+
 We can also examine the coverage across the reference genome using a simple graphical view
 ​
 ```
 samtools coverage -m RISE505.GCF_000009065.1_ASM906v1.mapped.sort.rmdup.bam
 ```
-​
 - Does the coverage look even across all contigs?
-​
-​
+
 Let's map the reads to the other two reference genomes, combining converting, sorting and duplicate removal into a single command
 ​
 ```
 bowtie2 -x GCF_000834295.1_ASM83429v1 -p 4 --end-to-end -U RISE505.fq.gz | samtools view -bh | samtools sort - | samtools rmdup -s - RISE505.GCF_000834295.1_ASM83429v1.mapped.sort.rmdup.bam
 bowtie2 -x GCF_009730055.1_ASM973005v1 -p 4 --end-to-end -U RISE505.fq.gz | samtools view -bh | samtools sort - | samtools rmdup -s - RISE505.GCF_009730055.1_ASM973005v1.mapped.sort.rmdup.bam
 ```
-​
 #### Damage estimates
-​
-To authenticate our data we need to examine whether the mapped reads show fragment lengths and post-mortem damage patterns typical of ancient DNA. We use `mapDamage2` to compute and visualise those patterns
+
+To authenticate our data we need to examine whether the mapped reads show fragment lengths and post-mortem damage patterns typical of ancient DNA. Here we use the program `mapDamage2` to compute and visualise those patterns
 ​
  ```
 module load mapdamage2
@@ -90,10 +84,8 @@ module load mapdamage2
  mapDamage -i RISE505.GCF_000834295.1_ASM83429v1.mapped.sort.rmdup.bam -r GCF_000834295.1_ASM83429v1_genomic.fna --no-stats -d RISE505.GCF_000834295.1_ASM83429v1
  mapDamage -i RISE505.GCF_009730055.1_ASM973005v1.mapped.sort.rmdup.bam -r GCF_009730055.1_ASM973005v1_genomic.fna --no-stats -d RISE505.GCF_009730055.1_ASM973005v1
 ```
-​
 - Are the damage patterns consistent with ancient Yersinia DNA?
-​
-​
+
 #### Detailed coverage statistics
 ​
 The `BEDTools` suite is a very useful toolkit for obtaining more detailed coverage statistics that can be used in downstream analyses. First, we will use the `genomecov` tool to compute histograms for the number of bases covered at a certain coverage for all contigs in the assembly, as well as genome-wide. We will apply a mapping quality filter (MQ >= 20) to restrict our analyses to reads mapped with high confidence
@@ -116,11 +108,8 @@ We compute coverage histograms for all features in the `gff` file using
 ```
 samtools view -q20 -bh RISE505.GCF_000009065.1_ASM906v1.mapped.sort.rmdup.bam | bedtools coverage -a GCF_000009065.1_ASM906v1_genomic.gff -b stdin -hist > RISE505.GCF_000009065.1_ASM906v1.mapped.sort.rmdup.genes.coverage.tsv
 ```
-​
-Now we have all primary results in place for further analysis and visualisation using `R`. We now need to cp the data down locally and work with this in your `R` environment 
-​
 
-​
+Now we have all primary results in place for further analysis and visualisation using `R`. We now need to cp the data down locally and work with this in your `R` environment
 An `R` script with some follow up analyses is provided in the file `pathogens.R`. You can open this file in VS Code Studio, and use an interactive `R` terminal to work through the commands
 
 
