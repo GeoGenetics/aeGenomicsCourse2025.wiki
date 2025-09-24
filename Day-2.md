@@ -406,9 +406,8 @@ ggsave("readlength_distributionPerKingdom.pdf", plot, width = 13, height = 20)
 Lets make a merged output we can play with in R, OBS, remember to edit the header in the course_data.tsv file.
 
 ```
-for file in  *.bdamage.gz.stat.gz ;  do echo "$file"; zcat "$file" | awk -v filename="$file" '{print filename "\t" $0}' >> course_data2.tsv ; done
-grep 'taxid' course_data2.tsv -v > data_course_data.tsv
-head -1 course_data2.tsv |sed '1s/^[^[:space:]]*/label/' > header.tmp
+for f in *filtered.bdamage.gz.stat.gz; do zcat "$f" | grep -v 'taxid' | awk -v fname="$f" '{print fname, $0}' >> data_course_data.tsv; done
+zcat PRI-TJPGK-CATN-160-162.filtered.bdamage.gz.stat.gz |head -1 |sed '1s/^[^[:space:]]*/label/' > header.tmp
 cat header.tmp data_course_data.tsv > course_data.tsv
 ```
 
