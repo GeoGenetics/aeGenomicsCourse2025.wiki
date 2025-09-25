@@ -402,7 +402,60 @@ ggsave("readlength_distributionPerKingdom.pdf", plot, width = 13, height = 20)
 ```
 
 
-# metaDMG
+# metaDMG Taxonomic profiling and DNA damage estimation 
+
+Estimating DNA damage across the taxonomy in a metagenome using `metaDMG` consists of three steps:
+(1) assign reads to taxa (LCA classification),
+(2) fit DNA damage patterns for authenticity checks,
+(3) aggregate results into a combined summary.
+
+
+### Step 1: Run Lowest Common Ancestor (LCA) classification.  
+This step assigns sequencing reads from the BAM file to taxa, using NCBI taxonomy (names, nodes, and accession-to-taxid mapping). It filters based on sequence similarity scores and outputs taxonomic assignments.  
+Below are examples of how to run metaDMG-cpp manually, but remember we already have run all steps on all samples in the bash script executed earlier. 
+
+```
+srun -A teaching --reservation=aeGenomics2025 --cpus-per-task=5 --mem=80G --time=00:30:00 \
+/projects/course_3/data/ngsDMG/metaDMG-cpp/metaDMG-cpp lca \
+  --names /projects/course_3/data/day4/taxonomy/names.dmp \
+  --nodes /projects/course_3/data/day4/taxonomy/nodes.dmp \
+  --acc2tax /projects/course_3/data/day1/taxonomy/acc2taxid.map2.gz \
+  --sim_score_low 0.95 --sim_score_high 1.0 \
+  --how_many 30 --weight_type 1 --fix_ncbi 0 --threads 4 \
+  --bam PRI-TJPGK-CATN-26-28.filtered.bam \
+  --out_prefix PRI-TJPGK-CATN-26-28.filtered \
+  --names /projects/course_3/data/day4/taxonomy/names.dmp \
+  --nodes /projects/course_3/data/day4/taxonomy/nodes.dmp \
+  --acc2tax /projects/course_3/data/day1/taxonomy/acc2taxid.map2.gz \
+  --lca_rank species
+```
+
+### Step 2: Fit DNA damage patterns (dfit).  
+This step models characteristic ancient DNA damage (e.g., C→T and G→A substitutions). It helps evaluate authenticity of sequences and provides statistical fits.  
+```
+srun -A teaching --reservation=aeGenomics2025 --cpus-per-task=5 --mem=80G --time=00:30:00 \
+/projects/course_3/data/ngsDMG/metaDMG-cpp/metaDMG-cpp dfit \
+  PRI-TJPGK-CATN-26-28.filtered.bdamage.gz \
+  --showfits 2 --nopt 10 --lib ds \
+  --out PRI-TJPGK-CATN-26-28.filtered \
+  --names /projects/course_3/data/day4/taxonomy/names.dmp \
+  --nodes /projects/course_3/data/day4/taxonomy/nodes.dmp \
+  --threads 4
+```
+
+### Step 3: Aggregate results.  
+This combines outputs from the LCA classification and the DNA damage fitting. The result is a summary that links taxonomic assignments with DNA authenticity evidence. 
+
+``` 
+srun -A teaching --reservation=aeGenomics2025 --cpus-per-task=5 --mem=80G --time=00:30:00 \
+/projects/course_3/data/ngsDMG/metaDMG-cpp/metaDMG-cpp aggregate \
+  PRI-TJPGK-CATN-26-28.filtered.bdamage.gz \
+  --names /projects/course_3/data/day4/taxonomy/names.dmp \
+  --nodes /projects/course_3/data/day4/taxonomy/nodes.dmp \
+  --lcastat PRI-TJPGK-CATN-26-28.filtered.stat.gz \
+  --dfit PRI-TJPGK-CATN-26-28.filtered.dfit.gz
+```
+
 Lets make a merged output we can play with in R, OBS, remember to edit the header in the course_data.tsv file.
 
 ```
