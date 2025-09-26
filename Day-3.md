@@ -50,15 +50,16 @@ The goal of this part of the tutorial is to place a consensus mitogenome of the 
 
 ## Activate the conda environment and make a new working directory for the tutorial
 ```
-conda activate env2
-mkdir ~/course/wdir/phylogenetic_placement
-cd ~/course/wdir/phylogenetic_placement
+module load seqtk mafft bowtie2 samtools bwa raxml-ng angsd mapdamage2
+cd /projects/course_3/scratch/groupX/day2
+mkdir phylogenetic_placement
+cd phylogenetic_placement
 ```
 
 ## Extraction of the elephantid-assigned reads for the lca bam file
 Extract a list of elephantid read IDs from the lca file in the 'mapping' working directory. Update the name of the '.filtered.metaDMG.bam.lca.gz' file as appropriate.
 ```
-zgrep 'Elephantidae' ~/course/wdir/mapping/PRI-TJPGK-CATN-26-28.filtered.metaDMG.bam.lca.gz | cut -f1 > PRI-TJPGK-CATN-26-28.elephantidae.readID.txt
+zgrep 'Elephantidae' ../PRI-TJPGK-CATN-26-28.lca.gz | cut -f1 > PRI-TJPGK-CATN-26-28.elephantidae.readID.txt
 ```
 
 Check how many read IDs were extracted
@@ -68,7 +69,7 @@ wc -l PRI-TJPGK-CATN-26-28.elephantidae.readID.txt
 
 Extract the elephantid-assigned reads in fastq format
 ```
-seqtk subseq ~/course/data/day1/fastq/PRI-TJPGK-CATN-26-28.fq.gz PRI-TJPGK-CATN-26-28.elephantidae.readID.txt | gzip > PRI-TJPGK-CATN-26-28.elephantidae.fq.gz
+seqtk subseq /projects/course_3/data/day1/fastq/PRI-TJPGK-CATN-26-28.fq.gz PRI-TJPGK-CATN-26-28.elephantidae.readID.txt | gzip > PRI-TJPGK-CATN-26-28.elephantidae.fq.gz
 ```
 
 Check how many reads were extracted. The count should be same as read ID count calculated above.
@@ -80,30 +81,30 @@ zcat PRI-TJPGK-CATN-26-28.elephantidae.fq.gz | awk '{s++}END{print s/4}'
 
 Retrieve the woolly mammoth reference mitochondrial genome from NCBI
 ```
-mkdir ~/course/wdir/reference_mitogenomes
-wget "http://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=nucleotide&id=NC_007596.2&rettype=fasta" -O ~/course/wdir/reference_mitogenomes/Mammuthus_primigenius_mtDNA.fasta
+mkdir reference_mitogenomes
+wget "http://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=nucleotide&id=NC_007596.2&rettype=fasta" -O reference_mitogenomes/Mammuthus_primigenius_mtDNA.fasta
 ```
 
 Check that the woolly mammoth reference mitochondrial genome downloaded ok 
 ```
-head ~/course/wdir/reference_mitogenomes/Mammuthus_primigenius_mtDNA.fasta
+head reference_mitogenomes/Mammuthus_primigenius_mtDNA.fasta
 ```
 
 Build a bowtie2 reference of the woolly mammoth mitochondrial genome. Note that bowtie2 will output the index files to the current working directory, so we need to change directory, build the reference, and then change back
 ```
-cd ~/course/wdir/reference_mitogenomes
+cd reference_mitogenomes
 bowtie2-build Mammuthus_primigenius_mtDNA.fasta Mammuthus_primigenius_mtDNA.fasta
-cd ~/course/wdir/phylogenetic_placement
+cd ../
 ```
 
 Check that the build worked. There should be six .bt2 files.
 ```
-ls ~/course/wdir/reference_mitogenomes
+ls -lh reference_mitogenomes
 ```
 
 Map the elephantid-assigned reads to the woolly mammoth mitochondrial genome. Here, we are using a map-quality cut-off of 20.
 ```
-bowtie2 --threads 5 -x ~/course/wdir/reference_mitogenomes/Mammuthus_primigenius_mtDNA.fasta -U PRI-TJPGK-CATN-26-28.elephantidae.fq.gz --no-unal | samtools view -q 20 -bS - > PRI-TJPGK-CATN-26-28.Mammuthus_primigenius.bam
+bowtie2 --threads 5 -x reference_mitogenomes/Mammuthus_primigenius_mtDNA.fasta -U PRI-TJPGK-CATN-26-28.elephantidae.fq.gz --no-unal | samtools view -q 20 -bS - > PRI-TJPGK-CATN-26-28.Mammuthus_primigenius.bam
 ```
 
 The standard output gives the bowtie2 alignment statistics. How many reads were not aligned with bowtie2?
@@ -124,14 +125,13 @@ samtools sort PRI-TJPGK-CATN-26-28.Mammuthus_primigenius.bam > PRI-TJPGK-CATN-26
 
 For fun, we can calculate the mean depth of coverage for the bam file using samtools
 ```
-samtools depth -a PRI-TJPGK-CATN-26-28.Mammuthus_primigenius.sort.bam | cut -f3 | datamash mean 1
+samtools depth -a PRI-TJPGK-CATN-26-28.Mammuthus_primigenius.sort.bam | awk '{sum+=$3; n++} END {if (n > 0) print sum/n; else print "NA"}'
 ```
 
-Calling the consensus using angsd. As angsd may give a shared library load error (you can check), we can reinstall from conda. If doing this, hit 'y' when prompted.
+Calling the consensus using angsd.
 ```
-conda install bioconda::angsd
 angsd -dofasta 2 -docounts 1 -minmapq 20 -minq 25 -i PRI-TJPGK-CATN-26-28.Mammuthus_primigenius.sort.bam -out PRI-TJPGK-CATN-26-28.Mammuthus_primigenius.sort
-gzip -d PRI-TJPGK-CATN-26-28.Mammuthus_primigenius.sort.fa.gz
+gzip PRI-TJPGK-CATN-26-28.Mammuthus_primigenius.sort.fa
 ```
 
 Now edit the fasta header and rename it sample26_mamPri_mq20. We will use the nano text editor. Install and hit 'y' when prompted.
@@ -162,7 +162,6 @@ mafft --thread 5  45_elephantidae_sample26.fa > 45_elephantidae_sample26.mafft
 ## Build a Maximum Likelihood phylogenetic tree with bootstrap support
 First, we need to install raxml-ng. Hit 'y' when prompted during installation. The following command uses five threads for analytical speed, 200 bootstrap replicates for branch support, and sets the two American mastodon (Mammut americanum) sequences as outgroup. The --redo flag allows for file overwriting if the analysis needs to be re-run.
 ```
-conda install raxml-ng
 raxml-ng --all --msa 45_elephantidae_sample26.mafft --model GTR+G --prefix EleMT --threads 5 --seed 2 --bs-trees 200 --outgroup "ENA|EF632344|EF632344.1.Mammut.americanum.mitochondrion.complete.genome.","ENA|KY364233|KY364233.1.Mammut.americanum.mitochondrion.complete.genome." --redo
 ```
 
@@ -179,15 +178,15 @@ Here we use a higher map quality cut-off (mq30) and align to a second reference 
 
 ## First, run these commands (can be done in one)
 ```
-wget "http://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=nucleotide&id=NC_000934.1&rettype=fasta" -O ~/course/wdir/reference_mitogenomes/Loxodonta_africana_mtDNA.fasta
-head ~/course/wdir/reference_mitogenomes/Loxodonta_africana_mtDNA.fasta
-cd ~/course/wdir/reference_mitogenomes
+wget "http://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=nucleotide&id=NC_000934.1&rettype=fasta" -O reference_mitogenomes/Loxodonta_africana_mtDNA.fasta
+head reference_mitogenomes/Loxodonta_africana_mtDNA.fasta
+cd reference_mitogenomes
 bowtie2-build Loxodonta_africana_mtDNA.fasta Loxodonta_africana_mtDNA.fasta
-cd ~/course/wdir/phylogenetic_placement
-ls ~/course/wdir/reference_mitogenomes
-bowtie2 --threads 5 -x ~/course/wdir/reference_mitogenomes/Mammuthus_primigenius_mtDNA.fasta -U PRI-TJPGK-CATN-26-28.elephantidae.fq.gz --no-unal | samtools view -q 30 -bS - > PRI-TJPGK-CATN-26-28.Mammuthus_primigenius.mq30.bam
-bowtie2 --threads 5 -x ~/course/wdir/reference_mitogenomes/Loxodonta_africana_mtDNA.fasta -U PRI-TJPGK-CATN-26-28.elephantidae.fq.gz --no-unal | samtools view -q 20 -bS - > PRI-TJPGK-CATN-26-28.Loxodonta_africana.bam
-bowtie2 --threads 5 -x ~/course/wdir/reference_mitogenomes/Loxodonta_africana_mtDNA.fasta -U PRI-TJPGK-CATN-26-28.elephantidae.fq.gz --no-unal | samtools view -q 30 -bS - > PRI-TJPGK-CATN-26-28.Loxodonta_africana.mq30.bam
+cd phylogenetic_placement
+ls reference_mitogenomes
+bowtie2 --threads 5 -x reference_mitogenomes/Mammuthus_primigenius_mtDNA.fasta -U PRI-TJPGK-CATN-26-28.elephantidae.fq.gz --no-unal | samtools view -q 30 -bS - > PRI-TJPGK-CATN-26-28.Mammuthus_primigenius.mq30.bam
+bowtie2 --threads 5 -x reference_mitogenomes/Loxodonta_africana_mtDNA.fasta -U PRI-TJPGK-CATN-26-28.elephantidae.fq.gz --no-unal | samtools view -q 20 -bS - > PRI-TJPGK-CATN-26-28.Loxodonta_africana.bam
+bowtie2 --threads 5 -x reference_mitogenomes/Loxodonta_africana_mtDNA.fasta -U PRI-TJPGK-CATN-26-28.elephantidae.fq.gz --no-unal | samtools view -q 30 -bS - > PRI-TJPGK-CATN-26-28.Loxodonta_africana.mq30.bam
 samtools flagstat PRI-TJPGK-CATN-26-28.Mammuthus_primigenius.mq30.bam | head -1
 samtools flagstat PRI-TJPGK-CATN-26-28.Loxodonta_africana.bam | head -1
 samtools flagstat PRI-TJPGK-CATN-26-28.Loxodonta_africana.mq30.bam | head -1
